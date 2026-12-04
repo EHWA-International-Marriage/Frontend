@@ -5,8 +5,9 @@
 - 화면과 스타일은 `index.html`, 하위 페이지 내용은 `pages.js`에 있습니다.
 - 페이지마다 실제 주소가 있습니다. 예: `/cost-uz/`, `/documents/`, `/notice/`
 - `scripts/build.mjs`가 페이지별 HTML(내용이 미리 채워진 상태), `sitemap.xml`, `robots.txt`를 `dist/`에 만듭니다. Netlify는 배포할 때 이 빌드를 실행합니다.
-- 회원 전용 게시판과 상담 글쓰기는 기존 goodwed.kr 게시판으로 연결됩니다.
-- 로컬에서 보기: `node scripts/build.mjs && python3 -m http.server 8000 -d dist` 실행 후 http://localhost:8000 (Node 18 이상)
+- 로그인, 회원가입, 상담 신청은 `app.js`가 백엔드 API(Backend 저장소)를 호출해 처리합니다.
+- 게시판은 기존 goodwed.kr 게시판으로 연결됩니다.
+- 로컬에서 보기: `node scripts/build.mjs && python3 -m http.server 3000 -d dist` 실행 후 http://localhost:3000 (Node 18 이상). 회원 기능까지 보려면 백엔드를 8080 포트로 켜 둡니다.
 
 ## 작업 방법
 
@@ -15,4 +16,5 @@
 ## Netlify 배포
 
 `netlify.toml`에 설정이 들어 있습니다. Netlify가 `node scripts/build.mjs`로 `dist/`를 만들어 배포합니다.
+환경변수 `API_URL`(백엔드 주소)이 없으면 빌드가 실패합니다. 자동 입력 방지를 쓰려면 `TURNSTILE_SITE_KEY`도 넣습니다.
 Netlify에서 이 GitHub 저장소를 연결하면 `main`에 push할 때마다 자동으로 다시 배포됩니다.

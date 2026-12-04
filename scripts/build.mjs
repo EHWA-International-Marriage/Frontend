@@ -6,8 +6,11 @@ import assert from 'node:assert/strict';
 
 const { PAGES, pageHTML } = createRequire(import.meta.url)('../pages.js');
 const SITE = (process.env.URL || '').replace(/\/$/, ''); // Netlify sets URL to the site's primary address
-const NOINDEX = new Set(['login', 'signup']);
+const NOINDEX = new Set(['login', 'signup', 'find-account', 'password-reset', 'mypage']);
 const OG_IMAGE = 'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=1200&h=630&q=80';
+// Backend address. A Netlify build without it fails, so the live site never ships forms that go nowhere.
+assert(process.env.API_URL || !process.env.NETLIFY, 'API_URL is not set');
+const API_URL = (process.env.API_URL || 'http://localhost:8080').replace(/\/$/, '');
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const src = readFileSync('index.html', 'utf8');
@@ -47,6 +50,9 @@ rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
 writeFileSync('dist/index.html', render('/', homeTitle, homeDesc));
 copyFileSync('pages.js', 'dist/pages.js');
+writeFileSync('dist/app.js', readFileSync('app.js', 'utf8')
+  .replace('__API_URL__', API_URL)
+  .replace('__TURNSTILE_SITE_KEY__', process.env.TURNSTILE_SITE_KEY || ''));
 
 const keys = Object.keys(PAGES);
 for (const key of keys) {
