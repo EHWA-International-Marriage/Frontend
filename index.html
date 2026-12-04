@@ -785,6 +785,19 @@
   .comment { border-top: 1px solid var(--hairline-soft); padding-top: var(--s-lg); font-size: 15px; line-height: 1.7; color: var(--charcoal); white-space: pre-line; overflow-wrap: anywhere; }
   .comment small { display: flex; gap: var(--s-sm); color: var(--stone); font-size: 13px; }
   .comment button, .link-btn { font-size: 13px; color: var(--steel); text-decoration: underline; }
+  .doc-body:has(#admin) { max-width: none; }
+  #admin > * + * { margin-top: var(--s-xl); }
+  #admin td a { text-decoration: underline; }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--s-xs); align-items: center; }
+  .filters select, .filters input { height: 40px; padding: 0 var(--s-sm); border: 1px solid var(--hairline); border-radius: var(--r-md); font: inherit; font-size: 14px; }
+  .filters .btn { padding: 10px 18px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .toolbar button { padding: 6px 12px; border: 1px solid var(--hairline); border-radius: var(--r-md); font-size: 13px; }
+  .editor { min-height: 320px; padding: var(--s-md); border: 1px solid var(--hairline); border-radius: var(--r-md); }
+  .editor:focus { outline: none; border-color: var(--brand-blue-deep); }
+  .file-row { display: flex; gap: var(--s-sm); align-items: center; font-size: 14px; padding: 6px 0; }
+  .file-row img { width: 72px; height: 48px; object-fit: cover; border-radius: var(--r-sm); }
+  .file-row button { font-size: 13px; color: var(--steel); text-decoration: underline; }
   .my-sec + .my-sec { margin-top: var(--s-section-sm); }
   .my-sec > h2 { margin-bottom: var(--s-lg); }
   .otp-key { font-family: var(--mono); font-size: 14px; word-break: break-all; }
