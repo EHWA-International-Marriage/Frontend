@@ -807,7 +807,22 @@
   #admin > * + * { margin-top: var(--s-xl); }
   #admin td a { text-decoration: underline; }
   .filters { display: flex; flex-wrap: wrap; gap: var(--s-xs); align-items: center; }
-  .filters select, .filters input { height: 40px; padding: 0 var(--s-sm); border: 1px solid var(--hairline); border-radius: var(--r-md); font: inherit; font-size: 14px; }
+  .switches { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--s-sm); }
+  .switches label { display: flex; align-items: center; gap: var(--s-md); padding: var(--s-lg); border: 1px solid var(--hairline); border-radius: var(--r-xl); cursor: pointer; transition: border-color var(--ease), background var(--ease); }
+  .switches label:hover { border-color: #cfd3d9; }
+  .switches .flag { font: 30px/1 "Flags", var(--font); }
+  .switches b { display: block; font-size: 16px; color: var(--ink); }
+  .switches small { font-size: 13px; color: var(--stone); }
+  .switches input { appearance: none; position: relative; flex: none; width: 48px; height: 28px; margin-left: auto; border-radius: var(--r-full); background: #d5d8dd; cursor: pointer; transition: background var(--ease); }
+  .switches input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform var(--ease); }
+  .switches input:checked { background: var(--success-text); }
+  .switches input:checked::after { transform: translateX(20px); }
+  .switches input:focus-visible { outline: 2px solid var(--brand-blue-deep); outline-offset: 2px; }
+  .switches input:disabled { opacity: 0.5; }
+  .switches label:has(:checked) small { color: var(--success-text); }
+  .switches label:not(:has(:checked)) { background: var(--surface); }
+  .filters select { height: 40px; font-size: 14px; }
+  .filters input { height: 40px; padding: 0 var(--s-sm); border: 1px solid var(--hairline); border-radius: var(--r-md); font: inherit; font-size: 14px; }
   .filters .btn { padding: 10px 18px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
   .toolbar button { padding: 6px 12px; border: 1px solid var(--hairline); border-radius: var(--r-md); font-size: 13px; }

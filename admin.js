@@ -247,10 +247,19 @@
     });
   }
   async function countries() {
-    const { data } = await api('GET', '/countries');
-    show(table(['국가', '상담'], data.map(c => [esc(c.name), `<select data-country="${c.country}" aria-label="${esc(c.name)}">${options({ AVAILABLE: '상담 가능', PAUSED: '잠시 중단' }, c.status)}</select>`])) + '<p class="join-msg ok" role="status" style="margin-block:var(--s-md)"></p>');
-    box.querySelectorAll('select[data-country]').forEach(s => s.addEventListener('change', () =>
-      api('PATCH', '/admin/countries/' + s.dataset.country, { status: s.value }).then(() => ($('[role=status]', box).textContent = '저장했습니다. 홈 화면에는 1분 안에 반영됩니다.'), err => alert(err.message))));
+    const { data } = await api('GET', '/countries?now=' + Date.now()); // the plain address is cached for a minute
+    const text = on => (on ? '상담 가능' : '잠시 중단');
+    show(`<p class="prose">끄면 홈 화면의 현황판에 "상담 잠시 중단"으로 보입니다. 홈 화면에는 1분 안에 반영됩니다.</p>
+      <ul class="switches">${data.map(c => `<li><label><span class="flag">${flag(COUNTRY_FLAGS[c.country])}</span><span><b>${esc(c.name)}</b><small>${text(c.status === 'AVAILABLE')}</small></span><input type="checkbox" role="switch" value="${c.country}"${c.status === 'AVAILABLE' ? ' checked' : ''} /></label></li>`).join('')}</ul>`);
+    box.querySelectorAll('.switches input').forEach(s => s.addEventListener('change', async () => {
+      const label = $('small', s.closest('label'));
+      s.disabled = true;
+      try {
+        await api('PATCH', '/admin/countries/' + s.value, { status: s.checked ? 'AVAILABLE' : 'PAUSED' });
+      } catch (err) { s.checked = !s.checked; alert(err.message); }
+      label.textContent = text(s.checked);
+      s.disabled = false;
+    }));
   }
   async function logs() {
     const { data, pager } = await list('/admin/logs', ['action', 'userId']);
