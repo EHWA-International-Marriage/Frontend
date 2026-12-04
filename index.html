@@ -743,6 +743,18 @@
   .field label { display: block; font-size: 13px; font-weight: 600; color: var(--slate); margin-bottom: 6px; }
   .field input, .field select { width: 100%; height: 44px; padding: 0 var(--s-md); border: 1px solid var(--hairline); border-radius: var(--r-md); font: inherit; font-size: 15px; color: var(--ink); background: var(--canvas); }
   .field input:focus, .field select:focus { outline: none; border-color: var(--brand-blue-deep); box-shadow: 0 0 0 1px var(--brand-blue-deep); }
+  /* Windows has no flag emoji, so flags come from Twemoji (CC-BY 4.0) */
+  @font-face { font-family: "Flags"; src: url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1.8/dist/TwemojiCountryFlags.woff2") format("woff2"); unicode-range: U+1F1E6-1F1FF; font-display: swap; }
+  .field select, .filters select, #admin td select { appearance: none; height: 44px; padding: 0 36px 0 var(--s-md); border: 1px solid var(--hairline); border-radius: var(--r-md); font-family: "Flags", var(--font); font-size: 15px; color: var(--ink); text-overflow: ellipsis; cursor: pointer;
+    background: var(--canvas) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2345515e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 14px center / 12px; }
+  .phone { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-xs); }
+  .picker { position: absolute; z-index: 1000; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--hairline); border-radius: var(--r-lg); background: var(--canvas); box-shadow: 0 12px 32px rgba(0,0,0,0.14); font-family: "Flags", var(--font); font-size: 15px; color: var(--ink); }
+  .picker input { flex: none; height: 44px; padding: 0 var(--s-md); border: 0; border-bottom: 1px solid var(--hairline); font: inherit; outline: none; }
+  .picker-list { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; outline: none; }
+  .picker-option { padding: 9px 10px; border-radius: var(--r-md); white-space: nowrap; cursor: pointer; }
+  .picker-option.on { background: var(--surface-soft); }
+  .picker-option[aria-selected="true"] { font-weight: 600; }
+  .picker-group { padding: 10px 10px 4px; font-size: 12px; font-weight: 600; color: var(--stone); }
   .field small { display: block; font-size: 12px; color: var(--stone); margin-top: 4px; }
   .field.wide { grid-column: span 2; }
   .join-msg { font-size: 14px; color: #d45656; margin: calc(var(--s-xl) * -1) 0 0; min-height: 1.4em; }
@@ -786,6 +798,10 @@
   .post-body td, .post-body th { border: 1px solid var(--hairline); padding: var(--s-xs) var(--s-sm); }
   .post-nav { display: flex; flex-wrap: wrap; gap: var(--s-xs); margin-top: var(--s-section-sm); }
   .post-files { margin-top: var(--s-xl); font-size: 14px; display: grid; gap: var(--s-xs); }
+  .note-box { display: grid; justify-items: center; gap: var(--s-lg); margin-top: var(--s-xl); padding: var(--s-xxxl) var(--s-lg); border: 1px solid var(--hairline); border-radius: var(--r-xl); background: var(--surface); text-align: center; }
+  .note-box p { font-size: 15px; color: var(--slate); }
+  .note-box > div { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-xs); }
+  .comments .note-box { margin-top: 0; }
   .tabs { display: flex; flex-wrap: wrap; gap: var(--s-xs); }
   .tabs .btn { padding: 10px 18px; }
   .comments { margin-top: var(--s-section-sm); display: grid; gap: var(--s-lg); }
@@ -795,7 +811,22 @@
   #admin > * + * { margin-top: var(--s-xl); }
   #admin td a { text-decoration: underline; }
   .filters { display: flex; flex-wrap: wrap; gap: var(--s-xs); align-items: center; }
-  .filters select, .filters input { height: 40px; padding: 0 var(--s-sm); border: 1px solid var(--hairline); border-radius: var(--r-md); font: inherit; font-size: 14px; }
+  .switches { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--s-sm); }
+  .switches label { display: flex; align-items: center; gap: var(--s-md); padding: var(--s-lg); border: 1px solid var(--hairline); border-radius: var(--r-xl); cursor: pointer; transition: border-color var(--ease), background var(--ease); }
+  .switches label:hover { border-color: #cfd3d9; }
+  .switches .flag { font: 30px/1 "Flags", var(--font); }
+  .switches b { display: block; font-size: 16px; color: var(--ink); }
+  .switches small { font-size: 13px; color: var(--stone); }
+  .switches input { appearance: none; position: relative; flex: none; width: 48px; height: 28px; margin-left: auto; border-radius: var(--r-full); background: #d5d8dd; cursor: pointer; transition: background var(--ease); }
+  .switches input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform var(--ease); }
+  .switches input:checked { background: var(--success-text); }
+  .switches input:checked::after { transform: translateX(20px); }
+  .switches input:focus-visible { outline: 2px solid var(--brand-blue-deep); outline-offset: 2px; }
+  .switches input:disabled { opacity: 0.5; }
+  .switches label:has(:checked) small { color: var(--success-text); }
+  .switches label:not(:has(:checked)) { background: var(--surface); }
+  .filters select { height: 40px; font-size: 14px; }
+  .filters input { height: 40px; padding: 0 var(--s-sm); border: 1px solid var(--hairline); border-radius: var(--r-md); font: inherit; font-size: 14px; }
   .filters .btn { padding: 10px 18px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
   .toolbar button { padding: 6px 12px; border: 1px solid var(--hairline); border-radius: var(--r-md); font-size: 13px; }

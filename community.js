@@ -14,9 +14,11 @@
   const tabs = current => `<nav class="tabs" aria-label="게시판">${Object.entries(BOARDS).map(([k, v]) =>
     `<a class="btn ${k === current ? 'btn-primary' : 'btn-tertiary'}" href="?board=${k}"${k === current ? ' aria-current="page"' : ''}>${v}</a>`).join('')}</nav>`;
 
+  const login = query => '/login/?next=' + encodeURIComponent('/community/' + query);
+
   async function showList(type) {
     if (MEMBERS_ONLY.includes(type) && !member.on) {
-      box.innerHTML = `${tabs(type)}<p class="prose">회원만 볼 수 있는 게시판입니다. <a href="/login/?next=${encodeURIComponent('/community/?board=' + type)}">로그인하기 →</a></p>`;
+      box.innerHTML = tabs(type) + noteBox('회원만 볼 수 있는 게시판입니다.', [login('?board=' + type), '로그인'], ['/signup/', '회원가입']);
       return;
     }
     const page = Math.max(0, parseInt(params.get('page'), 10) || 0);
@@ -57,7 +59,7 @@
       ${canComment ? `<section class="comments"><h3>${post.type === 'CONSULT' ? '답변' : '댓글'} ${post.comments.length}</h3>
         ${post.comments.map(c => `<div class="comment" data-id="${c.id}"><small><b>${esc(c.writer)}</b>${date(c.createdAt)}${c.mine ? '<button data-do="edit">수정</button><button data-do="delete">삭제</button>' : ''}</small><span>${esc(c.content)}</span></div>`).join('')}
         ${member.on ? `<form id="commentForm" novalidate><div class="field"><label for="cmText">댓글 쓰기</label><textarea id="cmText" name="content" rows="3" required maxlength="2000"></textarea></div><p class="login-msg" role="alert" style="margin:0"></p><button class="btn btn-primary" type="submit">등록</button></form>`
-          : `<p class="prose"><a href="/login/?next=${encodeURIComponent('/community/?post=' + post.id)}">로그인하고 댓글 쓰기 →</a></p>`}</section>` : ''}`;
+          : noteBox('댓글은 로그인한 뒤 쓸 수 있습니다.', [login('?post=' + post.id), '로그인'], ['/signup/', '회원가입'])}</section>` : ''}`;
 
     onSubmit($('#commentForm'), async data => {
       await api('POST', `/auth/boards/${post.id}/comments`, data);
@@ -108,5 +110,5 @@
     : id('edit') ? showForm(null, id('edit'))
     : WRITABLE.includes(params.get('write')) ? showForm(params.get('write'))
     : showList(known(params.get('board')));
-  view.catch(err => (err.status === 401 ? goLogin() : (box.innerHTML = `${tabs()}<p class="prose">${esc(err.message)}</p>`)));
+  view.catch(err => (err.status === 401 ? goLogin() : (box.innerHTML = tabs() + noteBox(err.message))));
 })();

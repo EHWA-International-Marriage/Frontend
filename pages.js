@@ -539,21 +539,28 @@ const PAGES = {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Backend codes for each country (Country enum).
 const COUNTRIES = { UNDECIDED: '아직 정하지 않았어요', UZBEKISTAN: '우즈베키스탄', KYRGYZSTAN: '키르기스스탄', KAZAKHSTAN: '카자흐스탄', RUSSIA: '러시아', CHINA: '중국', VIETNAM: '베트남' };
-const countryOptions = selected => Object.entries(COUNTRIES).map(([k, v]) => `<option value="${k}"${k === selected ? ' selected' : ''}>${v}</option>`).join('');
-// Nationality: every ISO country code, named in Korean. The most common ones come first.
-const NATIONS = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+const COUNTRY_FLAGS = { UZBEKISTAN: 'UZ', KYRGYZSTAN: 'KG', KAZAKHSTAN: 'KZ', RUSSIA: 'RU', CHINA: 'CN', VIETNAM: 'VN' };
+const countryOptions = selected => Object.entries(COUNTRIES).map(([k, v]) => `<option value="${k}"${k === selected ? ' selected' : ''}>${COUNTRY_FLAGS[k] ? flag(COUNTRY_FLAGS[k]) + ' ' : ''}${v}</option>`).join('');
+// Countries with their calling codes ("VN84"). The most common ones come first.
+const NATIONS = Object.fromEntries('AD376 AE971 AF93 AG1 AI1 AL355 AM374 AO244 AR54 AS1 AT43 AU61 AW297 AX358 AZ994 BA387 BB1 BD880 BE32 BF226 BG359 BH973 BI257 BJ229 BL590 BM1 BN673 BO591 BQ599 BR55 BS1 BT975 BW267 BY375 BZ501 CA1 CC61 CD243 CF236 CG242 CH41 CI225 CK682 CL56 CM237 CN86 CO57 CR506 CU53 CV238 CW599 CX61 CY357 CZ420 DE49 DJ253 DK45 DM1 DO1 DZ213 EC593 EE372 EG20 EH212 ER291 ES34 ET251 FI358 FJ679 FK500 FM691 FO298 FR33 GA241 GB44 GD1 GE995 GF594 GG44 GH233 GI350 GL299 GM220 GN224 GP590 GQ240 GR30 GT502 GU1 GW245 GY592 HK852 HN504 HR385 HT509 HU36 ID62 IE353 IL972 IM44 IN91 IO246 IQ964 IR98 IS354 IT39 JE44 JM1 JO962 JP81 KE254 KG996 KH855 KI686 KM269 KN1 KP850 KR82 KW965 KY1 KZ7 LA856 LB961 LC1 LI423 LK94 LR231 LS266 LT370 LU352 LV371 LY218 MA212 MC377 MD373 ME382 MF590 MG261 MH692 MK389 ML223 MM95 MN976 MO853 MP1 MQ596 MR222 MS1 MT356 MU230 MV960 MW265 MX52 MY60 MZ258 NA264 NC687 NE227 NF672 NG234 NI505 NL31 NO47 NP977 NR674 NU683 NZ64 OM968 PA507 PE51 PF689 PG675 PH63 PK92 PL48 PM508 PR1 PS970 PT351 PW680 PY595 QA974 RE262 RO40 RS381 RU7 RW250 SA966 SB677 SC248 SD249 SE46 SG65 SH290 SI386 SJ47 SK421 SL232 SM378 SN221 SO252 SR597 SS211 ST239 SV503 SX1 SY963 SZ268 TC1 TD235 TG228 TH66 TJ992 TK690 TL670 TM993 TN216 TO676 TR90 TT1 TV688 TW886 TZ255 UA380 UG256 US1 UY598 UZ998 VA39 VC1 VE58 VG1 VI1 VN84 VU678 WF681 WS685 YE967 YT262 ZA27 ZM260 ZW263'.split(' ').map(x => [x.slice(0, 2), x.slice(2)]));
 const COMMON_NATIONS = ['KR', 'CN', 'VN', 'UZ', 'KG', 'KZ', 'RU', 'TH', 'PH', 'KH', 'MN'];
 const nationNames = new Intl.DisplayNames(['ko'], { type: 'region' });
 const nationName = code => (code ? nationNames.of(code) : '-');
-function nationOptions(selected) {
-  const option = code => `<option value="${code}"${code === selected ? ' selected' : ''}>${esc(nationName(code))}</option>`;
-  const rest = NATIONS.filter(c => !COMMON_NATIONS.includes(c)).sort((a, b) => nationName(a).localeCompare(nationName(b), 'ko'));
-  return `<option value="">국적을 선택해 주세요</option><optgroup label="자주 선택하는 국적">${COMMON_NATIONS.map(option).join('')}</optgroup><optgroup label="전체 국적">${rest.map(option).join('')}</optgroup>`;
+const flag = code => String.fromCodePoint(...[...code].map(c => 0x1F1A5 + c.charCodeAt(0)));
+const nationLabel = code => `${flag(code)} +${NATIONS[code]} | ${nationName(code)}`;
+function nationList(option) {
+  const rest = Object.keys(NATIONS).filter(c => !COMMON_NATIONS.includes(c)).sort((a, b) => nationName(a).localeCompare(nationName(b), 'ko'));
+  return `<optgroup label="자주 선택하는 나라">${COMMON_NATIONS.map(option).join('')}</optgroup><optgroup label="전체 나라">${rest.map(option).join('')}</optgroup>`;
 }
+const nationOptions = selected => `<option value="">국적을 선택해 주세요</option>${nationList(c => `<option value="${c}"${c === selected ? ' selected' : ''}>${esc(nationLabel(c))}</option>`)}`;
+// Phone number with a calling code in front. app.js joins the two before sending.
+const phoneField = (id, label, extra = '') => `<label for="${id}">${label}</label><div class="phone"><select name="dial" aria-label="국가 번호">${nationList(c => `<option value="${NATIONS[c]}">${esc(nationLabel(c))}</option>`)}</select><input id="${id}" name="phone" type="tel" autocomplete="tel-national" placeholder="010-0000-0000" ${extra} /></div>`;
 const icon = k => `<svg viewBox="0 0 24 24">${ICON[k] || ICON.doc}</svg>`;
 const ORDER = GROUPS.flatMap(g => g[1]);
 
-const EMPTY = '<p class="prose">아직 등록된 글이 없습니다.</p>';
+// Boxed message for empty lists, errors and "please log in". Buttons are [address, label]; the first one stands out.
+const noteBox = (text, ...buttons) => `<div class="note-box"><p>${esc(text)}</p>${buttons.length ? `<div>${buttons.map(([href, label], i) => `<a class="btn ${i ? 'btn-tertiary' : 'btn-primary'}" href="${esc(href)}">${esc(label)}</a>`).join('')}</div>` : ''}</div>`;
+const EMPTY = noteBox('아직 등록된 글이 없습니다.');
 
 function sectionHTML(s) {
   const head = s.title ? `<h2>${esc(s.title)}</h2>${s.sub ? `<p class="sec-sub">${esc(s.sub)}</p>` : ''}` : '';
@@ -603,8 +610,8 @@ function sectionHTML(s) {
               <div class="field"><label for="mbName">이름</label><input id="mbName" name="name" autocomplete="name" required maxlength="50" /></div>
               <div class="field"><label for="mbPw">비밀번호</label><input id="mbPw" name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64" /><small>영문, 숫자, 특수문자 6자 이상</small></div>
               <div class="field"><label for="mbPw2">비밀번호 확인</label><input id="mbPw2" name="passwordConfirm" type="password" autocomplete="new-password" required /></div>
-              <div class="field"><label for="mbHp">휴대폰 번호</label><input id="mbHp" name="phone" type="tel" autocomplete="tel" placeholder="010-0000-0000" required /></div>
-              <div class="field"><label for="mbEmail">이메일</label><input id="mbEmail" name="email" type="email" autocomplete="email" required /></div>
+              <div class="field wide">${phoneField('mbHp', '휴대폰 번호', 'required')}</div>
+              <div class="field wide"><label for="mbEmail">이메일</label><input id="mbEmail" name="email" type="email" autocomplete="email" required /></div>
               <div class="field wide"><label for="mbNation">국적</label><select id="mbNation" name="nationality" required>${nationOptions()}</select></div>
             </div>
             <div data-turnstile></div>
@@ -618,7 +625,7 @@ function sectionHTML(s) {
         <form class="login-card" id="findIdForm" novalidate>
           <h3>아이디 찾기</h3>
           <div class="field"><label for="fiName">이름</label><input id="fiName" name="name" autocomplete="name" required /></div>
-          <div class="field"><label for="fiPhone">휴대폰 번호</label><input id="fiPhone" name="phone" type="tel" autocomplete="tel" placeholder="010-0000-0000" required /></div>
+          <div class="field">${phoneField('fiPhone', '휴대폰 번호', 'required')}</div>
           <p class="login-msg" role="alert"></p>
           <button class="btn btn-primary join-submit" type="submit">이메일로 아이디 받기</button>
         </form>
@@ -644,8 +651,8 @@ function sectionHTML(s) {
         <div class="join-step">
           <div class="fgrid">
             <div class="field"><label for="csName">이름</label><input id="csName" name="name" autocomplete="name" required maxlength="50" /></div>
-            <div class="field"><label for="csPhone">휴대폰 번호</label><input id="csPhone" name="phone" type="tel" autocomplete="tel" placeholder="010-0000-0000" required /></div>
-            <div class="field wide"><label for="csCountry">희망 국가</label><select id="csCountry" name="country">${countryOptions()}</select></div>
+            <div class="field"><label for="csCountry">희망 국가</label><select id="csCountry" name="country">${countryOptions()}</select></div>
+            <div class="field wide">${phoneField('csPhone', '휴대폰 번호', 'required')}</div>
             <div class="field wide"><label for="csContent">상담 내용</label><textarea id="csContent" name="content" rows="6" required maxlength="2000" placeholder="궁금하신 점이나 현재 상황을 적어 주세요."></textarea></div>
           </div>
           <label class="chk plain"><input type="checkbox" name="privacyAgreed" /> 상담을 위한 개인정보 수집에 동의합니다 <em>(필수)</em><a href="https://goodwed.kr/pages.php?id=95" target="_blank" rel="noopener">보기 ↗</a></label>
