@@ -214,7 +214,6 @@ const OLD = {
 
 
 /* ---- 이화국제결혼 page set (goodwed.kr). OLD supplies pages kept from the earlier draft. ---- */
-const BOARD = 'https://goodwed.kr/bbs/board.php?bo_table=';
 const COST_ITEMS = (extra = {}) => [
   ['출국 전 준비서류', '출국 전 서류 번역 · 공증 비용'],
   ['항공료', '신랑 출국 항공료'],
@@ -368,17 +367,18 @@ const PAGES = {
     ],
   },
 
-  story: Object.assign({}, OLD.cases, { nav: '결혼스토리', group: '결혼 이야기', title: '결혼스토리', short: '결혼스토리', kicker: '결혼 이야기' }),
+  // The items of showcases and posts sections come from the backend at build time (scripts/build.mjs).
+  story: Object.assign({}, OLD.cases, { nav: '결혼스토리', group: '결혼 이야기', title: '결혼스토리', short: '결혼스토리', kicker: '결혼 이야기',
+    lead: '국제결혼을 준비하며 어떤 문제를 만났고 어떻게 풀었는지 정리했습니다.',
+    sections: [{ type: 'showcases', id: 'list', title: '이야기 모음', items: [] }] }),
 
   couples: {
     nav: '성혼커플', group: '결혼 이야기', title: '성혼커플', short: '성혼커플',
     code: '96', kicker: '결혼 이야기', card: 'pc-coral', mrz: 'V<KORCOUPLES<<96<<EHWA<<<<<<<<<',
     lead: '이화국제결혼을 통해 가정을 이룬 부부들의 결혼 소식입니다.',
     sections: [
-      { type: 'prose', id: 'count', title: '96쌍의 결혼을 축하드립니다', paras: [
-        '성혼커플 게시판에 지금까지 96건의 결혼 소식이 올라와 있습니다. 부부의 사진과 이야기는 기존 게시판에서 보실 수 있습니다.' ] },
-      { type: 'extlinks', id: 'board', title: '게시판 바로가기', items: [
-        ['성혼커플', '부부 사진과 결혼 소식', BOARD + 'board51'] ] },
+      { type: 'prose', id: 'count', title: '96쌍의 결혼을 축하드립니다', paras: ['지금까지 96건의 결혼 소식을 전해 드렸습니다.'] },
+      { type: 'showcases', id: 'list', title: '결혼 소식', items: [] },
     ],
   },
 
@@ -412,22 +412,9 @@ const PAGES = {
   notice: {
     nav: '알림방', group: '커뮤니티', title: '알림방', short: '알림방',
     code: 'NEWS', kicker: '커뮤니티', card: 'pc-dark', mrz: 'V<KORNOTICE<<BOARD<<EHWA<<<<<<<',
-    lead: '국제결혼 진행에 도움이 되는 정보와 사무소 소식을 올립니다. 제목을 누르면 기존 게시판에서 글을 보실 수 있습니다.',
+    lead: '국제결혼 진행에 도움이 되는 정보와 사무소 소식을 올립니다.',
     sections: [
-      { type: 'board', id: 'list', title: '최근 공지', href: BOARD + 'board71', items: [
-        '이화국제결혼 명함',
-        '러시아 국제결혼 교제 경위서 작성하기',
-        '우즈베키스탄 여성이 한국 남성과 결혼하려는 이유',
-        '우즈벡 국제결혼 신랑 나이',
-        '우즈벡 국제결혼, 나 홀로 국제결혼',
-        '우즈베키스탄 국제결혼 혼인절차 (동영상)',
-        '우즈베키스탄 국제결혼 혼인절차',
-        '국제결혼 진행과정 총정리 (동영상)',
-        '국제결혼 서류 (동영상)',
-        '업체를 통한 국제결혼과 나 홀로 결혼의 비용 차이 (동영상)',
-        '신부 입국 후 신혼생활 (동영상)',
-        '국제결혼 시부모와의 신혼생활 (동영상)',
-      ]},
+      { type: 'posts', id: 'list', title: '최근 공지', items: [] },
     ],
   },
 
@@ -474,15 +461,9 @@ const PAGES = {
   community: {
     nav: '상담게시판 · 자료실', group: '커뮤니티', title: '상담게시판 · 자료실', short: '커뮤니티',
     code: 'TALK', kicker: '커뮤니티', card: 'pc-dark', mrz: 'V<KORCOMMUNITY<<EHWA<<<<<<<<<<<',
-    lead: '상담 글 작성과 회원 전용 자료는 기존 이화국제결혼 홈페이지에서 이용하실 수 있습니다.',
+    lead: '결혼을 준비하는 이야기와 결혼 후 살아가는 이야기를 나누고, 궁금한 점을 물어보세요.',
     sections: [
-      { type: 'extlinks', id: 'boards', title: '게시판 바로가기', items: [
-        ['상담게시판', '로그인 후 상담 글을 남길 수 있습니다', BOARD + 'board73'],
-        ['국제결혼 자료실', '국제결혼 관련 자료', BOARD + 'board72'],
-        ['결혼이야기', '결혼을 준비하는 이야기', BOARD + 'lady'],
-        ['사는 이야기', '결혼 후 살아가는 이야기', BOARD + 'story'],
-        ['네이버 블로그', '이화국제결혼 블로그', 'https://naver.me/5tfDDmso'],
-      ]},
+      { type: 'community', id: 'boards' },
       { type: 'contact', id: 'office', title: '전화 상담' },
     ],
   },
@@ -494,6 +475,8 @@ const COUNTRIES = { UNDECIDED: '아직 정하지 않았어요', UZBEKISTAN: '우
 const countryOptions = selected => Object.entries(COUNTRIES).map(([k, v]) => `<option value="${k}"${k === selected ? ' selected' : ''}>${v}</option>`).join('');
 const icon = k => `<svg viewBox="0 0 24 24">${ICON[k] || ICON.doc}</svg>`;
 const ORDER = GROUPS.flatMap(g => g[1]);
+
+const EMPTY = '<p class="prose">아직 등록된 글이 없습니다.</p>';
 
 function sectionHTML(s) {
   const head = s.title ? `<h2>${esc(s.title)}</h2>${s.sub ? `<p class="sec-sub">${esc(s.sub)}</p>` : ''}` : '';
@@ -605,8 +588,9 @@ function sectionHTML(s) {
         <tr><td>전화</td><td>02-2269-3457 · 010-4519-3569</td></tr>
         <tr><td>이메일</td><td>gdwed337@naver.com</td></tr>
         <tr><td>등록번호</td><td>국제결혼중개업 서울-종로-국제-22-0001 · 사업자 566-05-00714</td></tr></tbody></table></div>`; break;
-    case 'extlinks': body = `<div class="linkgrid">${s.items.map(([t, d, href]) => `<a class="lg-item" href="${esc(href)}" target="_blank" rel="noopener"><span class="iata">goodwed.kr</span><b>${esc(t)}</b><small>${esc(d)}</small><span class="go">바로가기 ↗</span></a>`).join('')}</div>`; break;
-    case 'board': body = `<ul class="notice-list">${s.items.map((t, i) => `<li><a class="board-row" href="${esc(s.href)}" target="_blank" rel="noopener"><span class="no">${String(s.items.length - i).padStart(2, '0')}</span><span class="t">${esc(t)}</span><span class="d">↗</span></a></li>`).join('')}</ul><p class="sample-note">전체 글은 <a href="${esc(s.href)}" target="_blank" rel="noopener">기존 알림방 게시판 ↗</a>에서 보실 수 있습니다.</p>`; break;
+    case 'showcases': body = s.items.length ? `<div class="cases">${s.items.map(c => `<a class="case" href="${c.href}">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy" />` : ''}<div class="meta">${c.tags.map(x => `<span class="badge-code">${esc(x)}</span>`).join('')}</div><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p>${c.result ? `<div class="result"><span class="live-dot"></span>${esc(c.result)}</div>` : ''}</a>`).join('')}</div>` : EMPTY; break;
+    case 'posts': body = s.items.length ? `<ul class="notice-list">${s.items.map((t, i) => `<li><a class="board-row" href="${t.href}"><span class="no">${String(s.items.length - i).padStart(2, '0')}</span><span class="t">${esc(t.title)}</span><span class="d">${esc(t.date)}</span></a></li>`).join('')}</ul>` : EMPTY; break;
+    case 'community': body = '<div id="community" aria-live="polite"><p class="prose">불러오는 중입니다.</p></div><script src="/community.js" defer></script>'; break;
   }
   return `<section class="doc-sec" id="s-${s.id}">${head}${body}</section>`;
 }
@@ -654,4 +638,21 @@ function pageHTML(key) {
     </div>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { PAGES, pageHTML };
+// One post from the backend. `html` is already sanitized there.
+function postHTML({ parent, title, lead, date, images = [], html, footer = '' }) {
+  return `
+    <section class="subhero subhero-plain"><div class="container"><div>
+      <nav class="crumbs" aria-label="현재 위치"><a href="/">홈</a><span>/</span><a href="/${parent}/">${esc(PAGES[parent].short)}</a></nav>
+      <h1>${esc(title)}</h1>
+      ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
+      <p class="post-date">${esc(date)}</p>
+    </div></div></section>
+    <div class="container docs"><article class="doc-body">
+      ${images.map(src => `<img class="post-photo" src="${esc(src)}" alt="${esc(title)}" />`).join('')}
+      <div class="post-body">${html}</div>
+      ${footer}
+      <div class="post-nav"><a class="btn btn-tertiary" href="/${parent}/">목록으로</a><a class="btn btn-primary" href="/consult/">상담 신청</a></div>
+    </article></div>`;
+}
+
+if (typeof module !== 'undefined') module.exports = { PAGES, COUNTRIES, pageHTML, postHTML };

@@ -1,4 +1,4 @@
-// Member features: login, sign-up, account recovery, my page and consult requests (Backend API).
+// Backend API client, member features (login, sign-up, account recovery, my page) and consult requests.
 (() => {
   const API = '__API_URL__';
   const TURNSTILE_SITE_KEY = '__TURNSTILE_SITE_KEY__';
@@ -47,7 +47,7 @@
     get on() { try { return localStorage.getItem('member') === '1'; } catch { return false; } },
     set on(v) { try { v ? localStorage.setItem('member', '1') : localStorage.removeItem('member'); } catch { /* private mode */ } },
   };
-  const goLogin = () => { member.on = false; location.replace('/login/?next=' + encodeURIComponent(location.pathname)); };
+  const goLogin = () => { member.on = false; location.replace('/login/?next=' + encodeURIComponent(location.pathname + location.search)); };
   async function logout() {
     await api('DELETE', '/sessions').catch(() => {});
     member.on = false;
@@ -66,7 +66,7 @@
     const next = new URLSearchParams(location.search).get('next');
     if (!next) return '/';
     const url = new URL(next, location.origin);
-    return url.origin === location.origin ? url.pathname : '/';
+    return url.origin === location.origin ? url.pathname + url.search : '/';
   }
 
   /* ---- Turnstile (only when a site key is set) ---- */
@@ -174,6 +174,22 @@
     } catch (err) { box.innerHTML = `<p class="prose">${esc(err.message)}</p>`; }
   }
   showConsultStatus();
+
+  /* ---- Country board on the home page ---- */
+  const countryRows = document.querySelectorAll('tr[data-country]');
+  if (countryRows.length) api('GET', '/countries').then(({ data }) => countryRows.forEach(tr => {
+    if (data.find(c => c.country === tr.dataset.country)?.status !== 'PAUSED') return;
+    const status = $('.status', tr);
+    status.classList.add('paused');
+    status.lastChild.textContent = '상담 잠시 중단';
+  })).catch(() => {}); // keep the default text
+
+  /* ---- Attachments: document links open only for a few minutes, so they are fetched when the page is read ---- */
+  const fileList = files => files.length ? `<div class="post-files">${files.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a>`).join('')}</div>` : '';
+  const filesBox = $('[data-board-files]');
+  if (filesBox) api('GET', '/boards/' + filesBox.dataset.boardFiles).then(({ data }) => (filesBox.innerHTML = fileList(data.files))).catch(() => {});
+
+  window.ehwa = { api, member, goLogin, onSubmit, fileList, date, $ };
 
   /* ---- My page ---- */
   const mypage = $('#mypage');
