@@ -605,7 +605,11 @@
   .hamburger[aria-expanded="true"] .l1 { transform: translateY(5px) rotate(45deg); }
   .hamburger[aria-expanded="true"] .l2 { opacity: 0; }
   .hamburger[aria-expanded="true"] .l3 { transform: translateY(-5px) rotate(-45deg); }
-  @media (min-width: 1024px) { .drawer { display: none; } }
+  @media (min-width: 1024px) {
+    .drawer { display: none; }
+    .topnav > .container { justify-content: space-between; }
+    .nav-cta { margin-left: 0; }
+  }
 
   /* ---------- Home link affordances ---------- */
   a.tile { display: block; color: inherit; }
@@ -636,7 +640,7 @@
 
   /* ---------- Subpage: docs layout ---------- */
   .docs { padding-block: var(--s-md) var(--s-section); }
-  .doc-sec + .doc-sec { margin-top: var(--s-section-sm); padding-top: var(--s-section-sm); border-top: 1px solid var(--hairline-soft); }
+  * + .doc-sec { margin-top: var(--s-section-sm); padding-top: var(--s-section-sm); border-top: 1px solid var(--hairline-soft); }
   .doc-sec h2 { font-size: 28px; font-weight: 600; line-height: 1.25; letter-spacing: -0.5px; color: var(--ink); text-wrap: balance; }
   .doc-sec .sec-sub { font-size: 14px; color: var(--stone); margin-top: 6px; }
   .doc-sec .prose { font-size: 16px; line-height: 1.7; color: var(--charcoal); margin-top: var(--s-md); }
@@ -876,7 +880,7 @@
     <div class="container">
       <a class="wordmark" href="/">
         <span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M2 14l8-1 7-7c1.5-1.5 4-1 3 1l-7 7-1 8-2 1-1.5-6-4 2-1 2-1.5-.5.5-3z"/></svg></span>
-        <b>EHWA 이화</b><span>국제결혼</span>
+        <b>EHWA 이화</b>
       </a>
       <nav class="navlinks" aria-label="주 메뉴">
         <div class="dd">
