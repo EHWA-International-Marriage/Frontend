@@ -257,8 +257,8 @@
       const { data } = await api('GET', '/consults');
       box.innerHTML = data.length
         ? table(['신청인', '희망 국가', '상태', '신청일'], data.map(c => [c.name, c.country === 'UNDECIDED' ? '미정' : COUNTRIES[c.country], STATUS[c.status], date(c.createdAt)]))
-        : '<p class="prose">아직 접수된 상담이 없습니다.</p>';
-    } catch (err) { box.innerHTML = `<p class="prose">${esc(err.message)}</p>`; }
+        : noteBox('아직 접수된 상담이 없습니다.');
+    } catch (err) { box.innerHTML = noteBox(err.message); }
   }
   showConsultStatus();
 
@@ -282,7 +282,7 @@
   const mypage = $('#mypage');
   if (mypage) (member.on ? showMypage().catch(err => {
     if (err.status === 401) return goLogin();
-    mypage.innerHTML = `<p class="prose">${esc(err.message)}</p>`;
+    mypage.innerHTML = noteBox(err.message);
   }) : goLogin());
 
   async function showMypage() {
@@ -295,7 +295,7 @@
       ${me.role === 'ADMIN' && !me.otpEnabled ? '<section class="my-sec" id="otpSec"><h2>관리자 2단계 인증</h2><p class="prose">관리자 기능을 쓰시려면 휴대폰 인증 앱(Google Authenticator 등)을 등록해 주세요.</p><p class="login-msg" role="alert"></p><button class="btn btn-primary" id="otpStart">등록 시작</button></section>' : ''}
       <section class="my-sec"><h2>내 상담</h2>${consults.length
         ? table(['희망 국가', '내용', '상태', '신청일'], consults.map(c => [c.country === 'UNDECIDED' ? '미정' : COUNTRIES[c.country], c.content, STATUS[c.status], date(c.createdAt)]))
-        : '<p class="prose">신청하신 상담이 없습니다. <a href="/consult/">상담 신청하기 →</a></p>'}</section>
+        : noteBox('신청하신 상담이 없습니다.', ['/consult/', '상담 신청'])}</section>
       <section class="my-sec"><h2>내 정보</h2><div class="form-pair">
         <form class="login-card" id="profileForm" novalidate><h3>정보 수정</h3>
           ${field('pfName', 'name', '이름', `required maxlength="50" autocomplete="name" value="${esc(me.name)}"`)}

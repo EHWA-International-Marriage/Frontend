@@ -25,7 +25,7 @@
     box.innerHTML = `<nav class="tabs" aria-label="관리자 메뉴">${Object.entries(TABS).map(([k, v]) => `<a class="btn ${k === tab ? 'btn-primary' : 'btn-tertiary'}" href="?tab=${k}">${v}</a>`).join('')}</nav>${html}`;
   };
   // Cells are HTML: escape text with esc() or use link().
-  const table = (head, rows) => rows.length ? `<div class="doc-table-wrap"><table class="doc-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="prose">내역이 없습니다.</p>';
+  const table = (head, rows) => rows.length ? `<div class="doc-table-wrap"><table class="doc-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : noteBox('내역이 없습니다.');
   const filters = (inner, extra = '') => `<form class="filters"><input type="hidden" name="tab" value="${tab}" />${inner}<button class="btn btn-tertiary" type="submit">찾기</button>${extra}</form>`;
   const select = (name, all, map) => `<select name="${name}" aria-label="${all}"><option value="">${all}</option>${options(map, get(name))}</select>`;
   const keyword = label => `<input name="keyword" placeholder="${label}" aria-label="${label}" value="${esc(get('keyword'))}" />`;
@@ -268,5 +268,5 @@
 
   const views = { consults, boards, showcases, users, countries, logs };
   if (!member.on) return goLogin();
-  (views[tab] || consults)().catch(err => (err.status === 401 ? goLogin() : show(`<p class="prose">${esc(err.status === 403 ? '관리자만 볼 수 있습니다. 관리자라면 마이페이지에서 2단계 인증을 먼저 설정해 주세요.' : err.message)}</p>`)));
+  (views[tab] || consults)().catch(err => (err.status === 401 ? goLogin() : show(err.status === 403 ? noteBox('관리자만 볼 수 있습니다. 관리자라면 2단계 인증을 먼저 설정해 주세요.', ['/mypage/', '마이페이지']) : noteBox(err.message))));
 })();

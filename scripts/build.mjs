@@ -109,7 +109,7 @@ async function buildPosts() {
       const href = writePost('notice', 'notice', data, { footer: files });
       list('notice', 'posts').push({ href, title: data.title, date: day(data.publishedAt) });
     } else {
-      writePost('community', 'community', data, { footer: `${files}<p class="prose"><a href="/community/?post=${id}">댓글 ${data.comments.length}개 보기 →</a></p>` });
+      writePost('community', 'community', data, { footer: `${files}<div class="post-nav"><a class="btn btn-tertiary" href="/community/?post=${id}">댓글 ${data.comments.length}개 보기</a></div>` });
     }
   }
   const redirects = (await get('/redirects')).data;

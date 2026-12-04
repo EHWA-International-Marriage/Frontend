@@ -558,7 +558,9 @@ const phoneField = (id, label, extra = '') => `<label for="${id}">${label}</labe
 const icon = k => `<svg viewBox="0 0 24 24">${ICON[k] || ICON.doc}</svg>`;
 const ORDER = GROUPS.flatMap(g => g[1]);
 
-const EMPTY = '<p class="prose">아직 등록된 글이 없습니다.</p>';
+// Boxed message for empty lists, errors and "please log in". Buttons are [address, label]; the first one stands out.
+const noteBox = (text, ...buttons) => `<div class="note-box"><p>${esc(text)}</p>${buttons.length ? `<div>${buttons.map(([href, label], i) => `<a class="btn ${i ? 'btn-tertiary' : 'btn-primary'}" href="${esc(href)}">${esc(label)}</a>`).join('')}</div>` : ''}</div>`;
+const EMPTY = noteBox('아직 등록된 글이 없습니다.');
 
 function sectionHTML(s) {
   const head = s.title ? `<h2>${esc(s.title)}</h2>${s.sub ? `<p class="sec-sub">${esc(s.sub)}</p>` : ''}` : '';
