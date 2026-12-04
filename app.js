@@ -215,7 +215,7 @@
           ${field('pfName', 'name', '이름', `required maxlength="50" autocomplete="name" value="${esc(me.name)}"`)}
           ${field('pfPhone', 'phone', '휴대폰 번호', `type="tel" autocomplete="off" placeholder="${esc(me.phone)}"`)}
           ${field('pfEmail', 'email', '이메일', `type="email" autocomplete="off" placeholder="${esc(me.email)}"`)}
-          <div class="field"><label for="pfCountry">관심 국가</label><select id="pfCountry" name="country">${countryOptions(me.country)}</select><small>휴대폰 번호와 이메일은 바꿀 때만 입력하세요.</small></div>
+          <div class="field"><label for="pfNation">국적</label><select id="pfNation" name="nationality" required>${nationOptions(me.nationality)}</select><small>휴대폰 번호와 이메일은 바꿀 때만 입력하세요.</small></div>
           ${end('저장')}</form>
         <form class="login-card" id="passwordForm" novalidate><h3>비밀번호 변경</h3>
           <input type="text" name="username" autocomplete="username" value="${esc(me.loginId)}" hidden />

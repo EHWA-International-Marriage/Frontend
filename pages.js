@@ -540,6 +540,16 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // Backend codes for each country (Country enum).
 const COUNTRIES = { UNDECIDED: '아직 정하지 않았어요', UZBEKISTAN: '우즈베키스탄', KYRGYZSTAN: '키르기스스탄', KAZAKHSTAN: '카자흐스탄', RUSSIA: '러시아', CHINA: '중국', VIETNAM: '베트남' };
 const countryOptions = selected => Object.entries(COUNTRIES).map(([k, v]) => `<option value="${k}"${k === selected ? ' selected' : ''}>${v}</option>`).join('');
+// Nationality: every ISO country code, named in Korean. The most common ones come first.
+const NATIONS = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+const COMMON_NATIONS = ['KR', 'CN', 'VN', 'UZ', 'KG', 'KZ', 'RU', 'TH', 'PH', 'KH', 'MN'];
+const nationNames = new Intl.DisplayNames(['ko'], { type: 'region' });
+const nationName = code => (code ? nationNames.of(code) : '-');
+function nationOptions(selected) {
+  const option = code => `<option value="${code}"${code === selected ? ' selected' : ''}>${esc(nationName(code))}</option>`;
+  const rest = NATIONS.filter(c => !COMMON_NATIONS.includes(c)).sort((a, b) => nationName(a).localeCompare(nationName(b), 'ko'));
+  return `<option value="">국적을 선택해 주세요</option><optgroup label="자주 선택하는 국적">${COMMON_NATIONS.map(option).join('')}</optgroup><optgroup label="전체 국적">${rest.map(option).join('')}</optgroup>`;
+}
 const icon = k => `<svg viewBox="0 0 24 24">${ICON[k] || ICON.doc}</svg>`;
 const ORDER = GROUPS.flatMap(g => g[1]);
 
@@ -595,7 +605,7 @@ function sectionHTML(s) {
               <div class="field"><label for="mbPw2">비밀번호 확인</label><input id="mbPw2" name="passwordConfirm" type="password" autocomplete="new-password" required /></div>
               <div class="field"><label for="mbHp">휴대폰 번호</label><input id="mbHp" name="phone" type="tel" autocomplete="tel" placeholder="010-0000-0000" required /></div>
               <div class="field"><label for="mbEmail">이메일</label><input id="mbEmail" name="email" type="email" autocomplete="email" required /></div>
-              <div class="field wide"><label for="mbCountry">관심 국가</label><select id="mbCountry" name="country">${countryOptions()}</select></div>
+              <div class="field wide"><label for="mbNation">국적</label><select id="mbNation" name="nationality" required>${nationOptions()}</select></div>
             </div>
             <div data-turnstile></div>
           </div>
