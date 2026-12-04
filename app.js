@@ -80,6 +80,91 @@
   const turnstileToken = () => (window.turnstile ? window.turnstile.getResponse() : '');
   const resetTurnstile = () => window.turnstile && window.turnstile.reset(); // a token works only once
 
+  // Korean numbers stay as they are; others become +84912345678
+  const toPhone = (dial, number) => {
+    const digits = number.replace(/\D/g, '');
+    return dial === '82' || !digits ? number.trim() : `+${dial}${digits.replace(/^0+/, '')}`;
+  };
+
+  /* ---- Select boxes: with a mouse or keyboard, a list that stays right below the box and can be searched.
+     Phones keep their own picker. Works for boxes added later, because it listens on the document. ---- */
+  let picker;
+  function closePicker(focus) {
+    if (!picker) return;
+    const { panel, select } = picker;
+    picker = null;
+    panel.remove();
+    if (focus) select.focus();
+  }
+  function openPicker(select) {
+    closePicker();
+    const options = [...select.options], rect = select.getBoundingClientRect();
+    const room = innerHeight - rect.bottom - 16;
+    const panel = document.createElement('div');
+    panel.className = 'picker';
+    panel.style.cssText = `left:${rect.left + scrollX}px;top:${rect.bottom + scrollY + 6}px;min-width:${Math.max(rect.width, 160)}px;max-height:${Math.min(340, Math.max(room, 240))}px`;
+    panel.innerHTML = `${options.length > 12 ? '<input type="search" placeholder="나라 이름이나 번호 검색" aria-label="검색" autocomplete="off" />' : ''}<div class="picker-list" role="listbox" tabindex="-1"></div>`;
+    const search = panel.querySelector('input'), list = panel.querySelector('.picker-list');
+    let shown = [], at = -1;
+    const mark = i => {
+      list.querySelector('.on')?.classList.remove('on');
+      at = Math.max(0, Math.min(shown.length - 1, i));
+      const el = list.querySelector(`[data-i="${at}"]`);
+      if (!el) return;
+      el.classList.add('on');
+      // scroll only the list, never the page
+      if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop - 6;
+      else if (el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight + 6;
+    };
+    const draw = () => {
+      const word = (search?.value || '').trim().toLowerCase();
+      shown = options.filter(o => !o.disabled && (!word || (o.value && o.text.toLowerCase().includes(word))));
+      let group = null;
+      list.innerHTML = shown.map((o, i) => {
+        const label = !word && o.parentElement.label !== group ? (group = o.parentElement.label) : null;
+        return `${label ? `<div class="picker-group">${esc(label)}</div>` : ''}<div class="picker-option" role="option" data-i="${i}" aria-selected="${o.selected}">${esc(o.text)}</div>`;
+      }).join('') || '<div class="picker-group">찾는 나라가 없습니다</div>';
+      mark(word ? 0 : Math.max(0, shown.findIndex(o => o.selected)));
+    };
+    const choose = i => {
+      if (!shown[i]) return;
+      const changed = select.selectedIndex !== shown[i].index;
+      select.selectedIndex = shown[i].index;
+      closePicker(true);
+      if (changed) ['input', 'change'].forEach(type => select.dispatchEvent(new Event(type, { bubbles: true })));
+    };
+    panel.addEventListener('click', e => { const el = e.target.closest('.picker-option'); if (el) choose(Number(el.dataset.i)); });
+    list.addEventListener('mousemove', e => { const el = e.target.closest('.picker-option'); if (el && Number(el.dataset.i) !== at) { list.querySelector('.on')?.classList.remove('on'); el.classList.add('on'); at = Number(el.dataset.i); } });
+    panel.addEventListener('wheel', e => { e.preventDefault(); list.scrollTop += e.deltaY; }, { passive: false }); // the page stays still
+    panel.addEventListener('keydown', e => {
+      const move = { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8 }[e.key];
+      if (move) mark(at + move);
+      else if (e.key === 'Enter' && !e.isComposing) choose(at);
+      else if (e.key === 'Escape' || e.key === 'Tab') closePicker(true);
+      else return;
+      e.preventDefault();
+    });
+    search?.addEventListener('input', draw);
+    document.body.append(panel);
+    picker = { panel, select };
+    draw();
+    (search || list).focus({ preventScroll: true });
+  }
+  const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+  document.addEventListener('mousedown', e => {
+    const select = e.target.closest?.('select');
+    if (picker && !picker.panel.contains(e.target)) { const same = picker.select === select; closePicker(); if (same) return e.preventDefault(); }
+    if (!select || select.disabled || e.button || !mouse.matches) return;
+    e.preventDefault(); // the browser's own list
+    openPicker(select);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName !== 'SELECT' || !mouse.matches || !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    openPicker(e.target);
+  });
+  addEventListener('resize', () => closePicker());
+
   /* ---- Forms ---- */
   // Checks the fields, sends, and shows the result. `submit` gets the form values and may return a success message.
   function onSubmit(form, submit) {
@@ -91,6 +176,7 @@
       const bad = [...form.elements].find(el => el.willValidate && !el.checkValidity());
       if (bad) { say(`'${bad.labels[0].textContent.trim()}' 항목을 확인해 주세요.`); return bad.focus(); }
       const data = Object.fromEntries(new FormData(form));
+      if ('dial' in data) { data.phone = toPhone(data.dial, data.phone); delete data.dial; }
       if ('passwordConfirm' in data && data.password !== data.passwordConfirm) return say('비밀번호와 비밀번호 확인이 다릅니다.');
       say('');
       button.disabled = true;
@@ -213,7 +299,7 @@
       <section class="my-sec"><h2>내 정보</h2><div class="form-pair">
         <form class="login-card" id="profileForm" novalidate><h3>정보 수정</h3>
           ${field('pfName', 'name', '이름', `required maxlength="50" autocomplete="name" value="${esc(me.name)}"`)}
-          ${field('pfPhone', 'phone', '휴대폰 번호', `type="tel" autocomplete="off" placeholder="${esc(me.phone)}"`)}
+          <div class="field">${phoneField('pfPhone', '휴대폰 번호').replace('placeholder="010-0000-0000"', `placeholder="${esc(me.phone)}"`)}</div>
           ${field('pfEmail', 'email', '이메일', `type="email" autocomplete="off" placeholder="${esc(me.email)}"`)}
           <div class="field"><label for="pfNation">국적</label><select id="pfNation" name="nationality" required>${nationOptions(me.nationality)}</select><small>휴대폰 번호와 이메일은 바꿀 때만 입력하세요.</small></div>
           ${end('저장')}</form>
