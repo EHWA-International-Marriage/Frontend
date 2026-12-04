@@ -235,12 +235,12 @@
     if (!id) {
       const { data, pager } = await list('/admin/users', ['keyword', 'status']);
       return show(filters(keyword('아이디, 이름, 휴대폰 번호') + select('status', '모든 상태', USER_STATUS))
-        + table(['아이디', '이름', '연락처', '관심 국가', '상태', '가입일'], data.map(u => [link({ id: u.id }, u.loginId), esc(u.name), esc(u.phone), country(u.country), USER_STATUS[u.status], date(u.createdAt)])) + pager);
+        + table(['아이디', '이름', '연락처', '국적', '상태', '가입일'], data.map(u => [link({ id: u.id }, u.loginId), esc(u.name), esc(u.phone), esc(nationName(u.nationality)), USER_STATUS[u.status], date(u.createdAt)])) + pager);
     }
     const { data: u } = await api('GET', '/admin/users/' + id);
     const next = u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
     show(`<h2>${esc(u.name)} (${esc(u.loginId)})</h2>
-      ${table(['연락처', '이메일', '관심 국가', '상태', '가입일'], [[esc(u.phone), esc(u.email), country(u.country), USER_STATUS[u.status], date(u.createdAt)]])}
+      ${table(['연락처', '이메일', '국적', '상태', '가입일'], [[esc(u.phone), esc(u.email), esc(nationName(u.nationality)), USER_STATUS[u.status], date(u.createdAt)]])}
       ${u.status === 'WITHDRAWN' || u.role === 'ADMIN' ? '' : `<button class="btn btn-tertiary" id="status">${next === 'ACTIVE' ? '정지 해제' : '이용 정지'}</button>`}`);
     $('#status')?.addEventListener('click', async () => {
       if (confirm(next === 'ACTIVE' ? '정지를 해제하시겠습니까?' : '이 회원의 이용을 정지하시겠습니까? 바로 로그아웃됩니다.')) await api('PATCH', `/admin/users/${id}/status`, { status: next }).then(() => location.reload(), err => alert(err.message));
