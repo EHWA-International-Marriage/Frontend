@@ -10,7 +10,7 @@
 
 ## 작업 방법
 
-`main`은 실제 사이트입니다. 브랜치를 만들어 작업하고 PR로 합칩니다. 자세한 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다.
+`main`은 실제 사이트입니다. 브랜치를 만들어 작업하고 PR로 `develop`에 합친 뒤, 배포할 때 `main`으로 보냅니다. 자세한 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다.
 
 ## Netlify 배포
 
