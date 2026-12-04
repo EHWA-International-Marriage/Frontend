@@ -618,12 +618,16 @@
   .crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--stone); }
   .crumbs a:hover { color: var(--ink); }
   .crumbs span[aria-current] { color: var(--ink); font-weight: 500; }
+  /* Subpages: heading and body share one centered column */
+  #sub .container { max-width: 984px; }
+  #sub:has(#loginForm, #resetPwForm) .container { max-width: 484px; }
+  #sub:has(#admin) .container { max-width: 1280px; }
   .subhero { padding-block: var(--s-section) var(--s-section-sm); }
-  .subhero .container { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s-section-sm); align-items: center; }
-  .subhero h1 { font-size: 56px; font-weight: 600; line-height: 1.1; letter-spacing: -1.5px; color: var(--ink); margin-top: var(--s-lg); text-wrap: balance; }
+  .subhero .container { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s-section-sm); align-items: center; }
+  .subhero h1 { font-size: 48px; font-weight: 600; line-height: 1.1; letter-spacing: -1.5px; color: var(--ink); margin-top: var(--s-lg); text-wrap: balance; }
   .subhero .lead { font-size: 18px; font-weight: 500; color: var(--steel); margin-top: var(--s-lg); max-width: 620px; }
   .subhero .cta-row { display: flex; gap: var(--s-sm); margin-top: var(--s-xxl); flex-wrap: wrap; }
-  .subhero .pcard { min-height: 340px; }
+  .subhero .pcard { min-height: 320px; }
   .subhero .pcard .code { font-size: 72px; }
   .pc-dark { background: radial-gradient(120% 90% at 90% 0%, #2a2f38 0%, var(--primary) 60%); }
   .pc-cyan { background: linear-gradient(160deg, #7fd0ff -20%, var(--brand-cyan) 25%, var(--brand-blue) 95%); }
@@ -632,7 +636,6 @@
 
   /* ---------- Subpage: docs layout ---------- */
   .docs { padding-block: var(--s-md) var(--s-section); }
-  .doc-body { max-width: 820px; }
   .doc-sec + .doc-sec { margin-top: var(--s-section-sm); padding-top: var(--s-section-sm); border-top: 1px solid var(--hairline-soft); }
   .doc-sec h2 { font-size: 28px; font-weight: 600; line-height: 1.25; letter-spacing: -0.5px; color: var(--ink); text-wrap: balance; }
   .doc-sec .sec-sub { font-size: 14px; color: var(--stone); margin-top: 6px; }
@@ -757,8 +760,8 @@
   .login-links a:hover { color: var(--ink); }
   .login-card h3 { font-size: 20px; font-weight: 600; color: var(--ink); }
   .login-card [hidden] { display: none; }
+  .form-pair .login-card { max-width: none; }
   .form-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s-xl); align-items: start; }
-  .form-narrow { max-width: 720px; }
   .join-form[hidden] { display: none; }
   .field textarea { width: 100%; padding: var(--s-sm) var(--s-md); border: 1px solid var(--hairline); border-radius: var(--r-md); font: inherit; font-size: 15px; color: var(--ink); line-height: 1.6; resize: vertical; }
   .field textarea:focus { outline: none; border-color: var(--brand-blue-deep); box-shadow: 0 0 0 1px var(--brand-blue-deep); }
@@ -785,7 +788,6 @@
   .comment { border-top: 1px solid var(--hairline-soft); padding-top: var(--s-lg); font-size: 15px; line-height: 1.7; color: var(--charcoal); white-space: pre-line; overflow-wrap: anywhere; }
   .comment small { display: flex; gap: var(--s-sm); color: var(--stone); font-size: 13px; }
   .comment button, .link-btn { font-size: 13px; color: var(--steel); text-decoration: underline; }
-  .doc-body:has(#admin) { max-width: none; }
   #admin > * + * { margin-top: var(--s-xl); }
   #admin td a { text-decoration: underline; }
   .filters { display: flex; flex-wrap: wrap; gap: var(--s-xs); align-items: center; }
