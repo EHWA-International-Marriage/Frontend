@@ -449,6 +449,12 @@ const PAGES = {
     sections: [{ type: 'mypage', id: 'mypage' }],
   },
 
+  admin: {
+    nav: '관리자', group: '멤버', title: '관리자', short: '관리자', plain: true,
+    lead: '상담을 처리하고 글과 회원을 관리합니다.',
+    sections: [{ type: 'admin', id: 'admin' }],
+  },
+
   consult: {
     nav: '상담 신청', group: '커뮤니티', title: '국제결혼 상담 신청', short: '상담 신청', plain: true,
     lead: '희망하시는 국가와 상황을 남겨 주시면 비용과 일정을 안내해 드립니다. 회원이 아니어도 신청하실 수 있습니다.',
@@ -560,6 +566,7 @@ function sectionHTML(s) {
         <p class="login-msg" role="alert"></p>
         <button class="btn btn-primary join-submit" type="submit">비밀번호 바꾸기</button>
       </form>`; break;
+    case 'admin': body = '<div id="admin"><p class="prose">불러오는 중입니다.</p></div><script src="/admin.js" defer></script>'; break;
     case 'mypage': body = '<div id="mypage" aria-live="polite"><p class="prose">불러오는 중입니다.</p></div>'; break;
     case 'consult': body = `
       <form class="join-form form-narrow" id="consultForm" novalidate>

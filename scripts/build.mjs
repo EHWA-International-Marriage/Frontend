@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 const { PAGES, COUNTRIES, pageHTML, postHTML } = createRequire(import.meta.url)('../pages.js');
 const SITE = (process.env.URL || '').replace(/\/$/, ''); // Netlify sets URL to the site's primary address
-const NOINDEX = new Set(['login', 'signup', 'find-account', 'password-reset', 'mypage']);
+const NOINDEX = new Set(['login', 'signup', 'find-account', 'password-reset', 'mypage', 'admin']);
 const OG_IMAGE = 'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=1200&h=630&q=80';
 // Backend address. A Netlify build without it fails, so the live site never ships forms that go nowhere.
 assert(process.env.API_URL || !process.env.NETLIFY, 'API_URL is not set');
@@ -56,6 +56,7 @@ writeFileSync('dist/app.js', readFileSync('app.js', 'utf8')
   .replace('__TURNSTILE_SITE_KEY__', process.env.TURNSTILE_SITE_KEY || ''));
 
 copyFileSync('community.js', 'dist/community.js');
+copyFileSync('admin.js', 'dist/admin.js');
 
 // ---- Posts from the backend: one page each, so search engines can read them ----
 async function get(path) {

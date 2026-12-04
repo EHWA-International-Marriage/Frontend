@@ -14,8 +14,8 @@
       res = await fetch(API + path, {
         method,
         credentials: 'include',
-        headers: body ? { 'Content-Type': 'application/json' } : {},
-        body: body && JSON.stringify(body),
+        headers: body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {},
+        body: body instanceof FormData ? body : body && JSON.stringify(body),
       });
     } catch {
       throw new Error('서버에 연결할 수 없습니다. 잠시 후 다시 시도하시거나 02-2269-3457로 전화해 주세요.');
@@ -27,7 +27,7 @@
   // Tabs take turns, because a renewal token works only once.
   async function api(method, path, body) {
     let res = await send(method, path, body);
-    if (res.status === 401 && path.startsWith('/auth')) {
+    if (res.status === 401 && /^\/(auth|admin)\//.test(path)) {
       const retry = async () => {
         res = await send(method, path, body);
         if (res.status === 401 && (await send('POST', '/sessions/refresh')).status === 200) res = await send(method, path, body);
@@ -107,7 +107,8 @@
     }
     member.on = true;
     const { data: me } = await api('GET', '/auth/me');
-    location.href = me.role === 'ADMIN' && !me.otpEnabled ? '/mypage/' : nextPath();
+    const next = nextPath();
+    location.href = me.role !== 'ADMIN' ? next : !me.otpEnabled ? '/mypage/' : next === '/' ? '/admin/' : next;
   });
 
   const joinForm = $('#joinForm');
@@ -189,7 +190,7 @@
   const filesBox = $('[data-board-files]');
   if (filesBox) api('GET', '/boards/' + filesBox.dataset.boardFiles).then(({ data }) => (filesBox.innerHTML = fileList(data.files))).catch(() => {});
 
-  window.ehwa = { api, member, goLogin, onSubmit, fileList, date, $ };
+  window.ehwa = { api, member, goLogin, onSubmit, fileList, date, STATUS, $ };
 
   /* ---- My page ---- */
   const mypage = $('#mypage');
@@ -204,6 +205,7 @@
     const field = (id, name, label, extra = '') => `<div class="field"><label for="${id}">${label}</label><input id="${id}" name="${name}" ${extra} /></div>`;
     const end = label => `<p class="login-msg" role="alert"></p><button class="btn btn-primary join-submit" type="submit">${label}</button>`;
     mypage.innerHTML = `
+      ${me.role === 'ADMIN' && me.otpEnabled ? '<p><a class="btn btn-primary" href="/admin/">관리자 화면</a></p>' : ''}
       ${me.role === 'ADMIN' && !me.otpEnabled ? '<section class="my-sec" id="otpSec"><h2>관리자 2단계 인증</h2><p class="prose">관리자 기능을 쓰시려면 휴대폰 인증 앱(Google Authenticator 등)을 등록해 주세요.</p><p class="login-msg" role="alert"></p><button class="btn btn-primary" id="otpStart">등록 시작</button></section>' : ''}
       <section class="my-sec"><h2>내 상담</h2>${consults.length
         ? table(['희망 국가', '내용', '상태', '신청일'], consults.map(c => [c.country === 'UNDECIDED' ? '미정' : COUNTRIES[c.country], c.content, STATUS[c.status], date(c.createdAt)]))
