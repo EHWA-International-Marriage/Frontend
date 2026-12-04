@@ -763,6 +763,28 @@
   .field textarea { width: 100%; padding: var(--s-sm) var(--s-md); border: 1px solid var(--hairline); border-radius: var(--r-md); font: inherit; font-size: 15px; color: var(--ink); line-height: 1.6; resize: vertical; }
   .field textarea:focus { outline: none; border-color: var(--brand-blue-deep); box-shadow: 0 0 0 1px var(--brand-blue-deep); }
   .login-msg.ok, .join-msg.ok { color: var(--success-text); }
+  .board .status.paused, .board .status.paused .live-dot { color: var(--muted); }
+  .board .status.paused .live-dot { background: var(--muted); }
+  .case img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-lg); }
+  .post-date { font-family: var(--mono); font-size: 13px; color: var(--stone); margin-top: var(--s-md); }
+  .post-photo { display: block; width: 100%; height: auto; border-radius: var(--r-xl); margin-bottom: var(--s-md); }
+  .post-body { font-size: 16px; line-height: 1.8; color: var(--charcoal); overflow-wrap: anywhere; }
+  .post-body > * + * { margin-top: var(--s-md); }
+  .post-body h1, .post-body h2, .post-body h3 { color: var(--ink); line-height: 1.35; margin-top: var(--s-xxl); }
+  .post-body ul, .post-body ol { padding-left: 1.4em; }
+  .post-body a { text-decoration: underline; }
+  .post-body img { max-width: 100%; height: auto; border-radius: var(--r-lg); }
+  .post-body iframe { width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r-lg); }
+  .post-body table { display: block; overflow-x: auto; border-collapse: collapse; }
+  .post-body td, .post-body th { border: 1px solid var(--hairline); padding: var(--s-xs) var(--s-sm); }
+  .post-nav { display: flex; flex-wrap: wrap; gap: var(--s-xs); margin-top: var(--s-section-sm); }
+  .post-files { margin-top: var(--s-xl); font-size: 14px; display: grid; gap: var(--s-xs); }
+  .tabs { display: flex; flex-wrap: wrap; gap: var(--s-xs); }
+  .tabs .btn { padding: 10px 18px; }
+  .comments { margin-top: var(--s-section-sm); display: grid; gap: var(--s-lg); }
+  .comment { border-top: 1px solid var(--hairline-soft); padding-top: var(--s-lg); font-size: 15px; line-height: 1.7; color: var(--charcoal); white-space: pre-line; overflow-wrap: anywhere; }
+  .comment small { display: flex; gap: var(--s-sm); color: var(--stone); font-size: 13px; }
+  .comment button, .link-btn { font-size: 13px; color: var(--steel); text-decoration: underline; }
   .my-sec + .my-sec { margin-top: var(--s-section-sm); }
   .my-sec > h2 { margin-bottom: var(--s-lg); }
   .otp-key { font-family: var(--mono); font-size: 14px; word-break: break-all; }
@@ -1115,11 +1137,11 @@
           <table>
             <thead><tr><th>Code</th><th>업무</th><th>Route</th><th>진행</th><th>Status</th></tr></thead>
             <tbody>
-              <tr data-href="/cost-uz/"><td><span class="flaps" data-flap="UZB"></span></td><td>우즈베키스탄 국제결혼</td><td class="route-txt">TAS → ICN</td><td>맞선 · 결혼식 · 서류</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
-              <tr data-href="/cost-kg/"><td><span class="flaps" data-flap="KGZ"></span></td><td>키르기스스탄 국제결혼</td><td class="route-txt">FRU → ICN</td><td>맞선 · 결혼식 · 서류</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
-              <tr data-href="/cost-ru/"><td><span class="flaps" data-flap="RUS"></span></td><td>러시아 국제결혼</td><td class="route-txt">SVO → ICN</td><td>맞선 · 결혼식 · 서류</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
-              <tr data-href="/cost-cn/"><td><span class="flaps" data-flap="CHN"></span></td><td>중국 국제결혼</td><td class="route-txt">PEK → ICN</td><td>맞선 · 결혼식 · 서류</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
-              <tr data-href="/cost-vn/"><td><span class="flaps" data-flap="VNM"></span></td><td>베트남 국제결혼</td><td class="route-txt">HAN → ICN</td><td>맞선 · 결혼식 · 서류</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
+              <tr data-href="/cost-uz/" data-country="UZBEKISTAN"><td><span class="flaps" data-flap="UZB"></span></td><td>우즈베키스탄 국제결혼</td><td class="route-txt">TAS → ICN</td><td>맞선 · 결혼식 · 서류</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
+              <tr data-href="/cost-kg/" data-country="KYRGYZSTAN"><td><span class="flaps" data-flap="KGZ"></span></td><td>키르기스스탄 국제결혼</td><td class="route-txt">FRU → ICN</td><td>맞선 · 결혼식 · 서류</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
+              <tr data-href="/cost-ru/" data-country="RUSSIA"><td><span class="flaps" data-flap="RUS"></span></td><td>러시아 국제결혼</td><td class="route-txt">SVO → ICN</td><td>맞선 · 결혼식 · 서류</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
+              <tr data-href="/cost-cn/" data-country="CHINA"><td><span class="flaps" data-flap="CHN"></span></td><td>중국 국제결혼</td><td class="route-txt">PEK → ICN</td><td>맞선 · 결혼식 · 서류</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
+              <tr data-href="/cost-vn/" data-country="VIETNAM"><td><span class="flaps" data-flap="VNM"></span></td><td>베트남 국제결혼</td><td class="route-txt">HAN → ICN</td><td>맞선 · 결혼식 · 서류</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
               <tr data-href="/documents/"><td><span class="flaps" data-flap="DOC"></span></td><td>국제결혼 서류대행</td><td class="route-txt">ANY → ICN</td><td>혼인신고 · 신부 비자</td><td><span class="status"><span class="live-dot"></span>상담 가능</span></td></tr>
             </tbody>
           </table>
@@ -1505,6 +1527,7 @@
   const navMap = {};
   GROUPS.forEach(([g, keys]) => keys.forEach(k => (navMap[k] = NAV_OF_GROUP[g])));
   navMap.couples = 'couples';
+  navMap.cases = navMap.story;
   document.querySelectorAll('.navlinks [data-nav]').forEach(a => a.classList.toggle('current', a.dataset.nav === navMap[pageKey]));
 
   // Mobile drawer

@@ -6,7 +6,7 @@
 - 페이지마다 실제 주소가 있습니다. 예: `/cost-uz/`, `/documents/`, `/notice/`
 - `scripts/build.mjs`가 페이지별 HTML(내용이 미리 채워진 상태), `sitemap.xml`, `robots.txt`를 `dist/`에 만듭니다. Netlify는 배포할 때 이 빌드를 실행합니다.
 - 로그인, 회원가입, 상담 신청은 `app.js`가 백엔드 API(Backend 저장소)를 호출해 처리합니다.
-- 게시판은 기존 goodwed.kr 게시판으로 연결됩니다.
+- 알림방, 결혼스토리, 성혼커플은 빌드할 때 백엔드에서 글을 받아 글마다 페이지를 만듭니다. 커뮤니티 게시판은 `community.js`가 화면에서 불러옵니다.
 - 로컬에서 보기: `node scripts/build.mjs && python3 -m http.server 3000 -d dist` 실행 후 http://localhost:3000 (Node 18 이상). 회원 기능까지 보려면 백엔드를 8080 포트로 켜 둡니다.
 
 ## 작업 방법
