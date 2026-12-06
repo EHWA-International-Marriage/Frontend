@@ -214,7 +214,6 @@ const OLD = {
 
 
 /* ---- 이화국제결혼 page set (goodwed.kr). OLD supplies pages kept from the earlier draft. ---- */
-const BOARD = 'https://goodwed.kr/bbs/board.php?bo_table=';
 const COST_ITEMS = (extra = {}) => [
   ['출국 전 준비서류', '출국 전 서류 번역 · 공증 비용'],
   ['항공료', '신랑 출국 항공료'],
@@ -411,17 +410,18 @@ const PAGES = {
     ],
   },
 
-  story: Object.assign({}, OLD.cases, { nav: '결혼스토리', group: '결혼 이야기', title: '결혼스토리', short: '결혼스토리', kicker: '결혼 이야기' }),
+  // The items of showcases and posts sections come from the backend at build time (scripts/build.mjs).
+  story: Object.assign({}, OLD.cases, { nav: '결혼스토리', group: '결혼 이야기', title: '결혼스토리', short: '결혼스토리', kicker: '결혼 이야기',
+    lead: '국제결혼을 준비하며 어떤 문제를 만났고 어떻게 풀었는지 정리했습니다.',
+    sections: [{ type: 'showcases', id: 'list', title: '이야기 모음', items: [] }] }),
 
   couples: {
     nav: '성혼커플', group: '결혼 이야기', title: '성혼커플', short: '성혼커플',
     code: '96', kicker: '결혼 이야기', card: 'pc-coral', mrz: 'V<KORCOUPLES<<96<<EHWA<<<<<<<<<',
     lead: '이화국제결혼을 통해 가정을 이룬 부부들의 결혼 소식입니다.',
     sections: [
-      { type: 'prose', id: 'count', title: '96쌍의 결혼을 축하드립니다', paras: [
-        '성혼커플 게시판에 지금까지 96건의 결혼 소식이 올라와 있습니다. 부부의 사진과 이야기는 기존 게시판에서 보실 수 있습니다.' ] },
-      { type: 'extlinks', id: 'board', title: '게시판 바로가기', items: [
-        ['성혼커플', '부부 사진과 결혼 소식', BOARD + 'board51'] ] },
+      { type: 'prose', id: 'count', title: '96쌍의 결혼을 축하드립니다', paras: ['지금까지 96건의 결혼 소식을 전해 드렸습니다.'] },
+      { type: 'showcases', id: 'list', title: '결혼 소식', items: [] },
     ],
   },
 
@@ -473,58 +473,94 @@ const PAGES = {
   notice: {
     nav: '알림방', group: '커뮤니티', title: '알림방', short: '알림방',
     code: 'NEWS', kicker: '커뮤니티', card: 'pc-dark', mrz: 'V<KORNOTICE<<BOARD<<EHWA<<<<<<<',
-    lead: '국제결혼 진행에 도움이 되는 정보와 사무소 소식을 올립니다. 제목을 누르면 기존 게시판에서 글을 보실 수 있습니다.',
+    lead: '국제결혼 진행에 도움이 되는 정보와 사무소 소식을 올립니다.',
     sections: [
-      { type: 'board', id: 'list', title: '최근 공지', href: BOARD + 'board71', items: [
-        '이화국제결혼 명함',
-        '러시아 국제결혼 교제 경위서 작성하기',
-        '우즈베키스탄 여성이 한국 남성과 결혼하려는 이유',
-        '우즈벡 국제결혼 신랑 나이',
-        '우즈벡 국제결혼, 나 홀로 국제결혼',
-        '우즈베키스탄 국제결혼 혼인절차 (동영상)',
-        '우즈베키스탄 국제결혼 혼인절차',
-        '국제결혼 진행과정 총정리 (동영상)',
-        '국제결혼 서류 (동영상)',
-        '업체를 통한 국제결혼과 나 홀로 결혼의 비용 차이 (동영상)',
-        '신부 입국 후 신혼생활 (동영상)',
-        '국제결혼 시부모와의 신혼생활 (동영상)',
-      ]},
+      { type: 'posts', id: 'list', title: '최근 공지', items: [] },
     ],
   },
 
   signup: {
     nav: '회원가입', group: '멤버', title: '회원가입', short: '회원가입', plain: true,
     code: 'JOIN', kicker: '멤버', card: 'pc-coral', mrz: 'P<KOREHWA<<MEMBER<<JOIN<<<<<<<<<<<',
-    lead: '회원이 되시면 국가별 결혼스토리와 회원 전용 비용 안내를 보시고, 상담게시판에 글을 남기실 수 있습니다.',
+    lead: '회원이 되시면 상담게시판에 글을 남기고 답변을 받으실 수 있습니다.',
     sections: [{ type: 'signup', id: 'join' }],
   },
 
   login: {
     nav: '로그인', group: '멤버', title: '로그인', short: '로그인', plain: true,
-    lead: '회원 아이디와 비밀번호로 로그인하세요. 로그인하면 결혼스토리와 회원 전용 비용 안내를 보실 수 있습니다.',
+    lead: '회원 아이디와 비밀번호로 로그인하세요.',
     sections: [{ type: 'login', id: 'login' }],
+  },
+
+  'find-account': {
+    nav: '계정 찾기', group: '멤버', title: '아이디 · 비밀번호 찾기', short: '계정 찾기', plain: true,
+    lead: '가입할 때 쓰신 이메일로 안내를 보내 드립니다.',
+    sections: [{ type: 'findaccount', id: 'find' }],
+  },
+
+  'password-reset': {
+    nav: '비밀번호 재설정', group: '멤버', title: '비밀번호 재설정', short: '비밀번호 재설정', plain: true,
+    lead: '새로 쓰실 비밀번호를 입력해 주세요.',
+    sections: [{ type: 'passwordreset', id: 'reset' }],
+  },
+
+  mypage: {
+    nav: '마이페이지', group: '멤버', title: '마이페이지', short: '마이페이지', plain: true,
+    lead: '내 정보와 신청하신 상담을 확인하실 수 있습니다.',
+    sections: [{ type: 'mypage', id: 'mypage' }],
+  },
+
+  admin: {
+    nav: '관리자', group: '멤버', title: '관리자', short: '관리자', plain: true,
+    lead: '상담을 처리하고 글과 회원을 관리합니다.',
+    sections: [{ type: 'admin', id: 'admin' }],
+  },
+
+  consult: {
+    nav: '상담 신청', group: '커뮤니티', title: '국제결혼 상담 신청', short: '상담 신청', plain: true,
+    lead: '희망하시는 국가와 상황을 남겨 주시면 비용과 일정을 안내해 드립니다. 회원이 아니어도 신청하실 수 있습니다.',
+    sections: [
+      { type: 'consult', id: 'form' },
+      { type: 'consultstatus', id: 'status', title: '상담 접수 현황' },
+    ],
   },
 
   community: {
     nav: '상담게시판 · 자료실', group: '커뮤니티', title: '상담게시판 · 자료실', short: '커뮤니티',
     code: 'TALK', kicker: '커뮤니티', card: 'pc-dark', mrz: 'V<KORCOMMUNITY<<EHWA<<<<<<<<<<<',
-    lead: '상담 글 작성과 회원 전용 자료는 기존 이화국제결혼 홈페이지에서 이용하실 수 있습니다.',
+    lead: '결혼을 준비하는 이야기와 결혼 후 살아가는 이야기를 나누고, 궁금한 점을 물어보세요.',
     sections: [
-      { type: 'extlinks', id: 'boards', title: '게시판 바로가기', items: [
-        ['상담게시판', '로그인 후 상담 글을 남길 수 있습니다', BOARD + 'board73'],
-        ['국제결혼 자료실', '국제결혼 관련 자료', BOARD + 'board72'],
-        ['결혼이야기', '결혼을 준비하는 이야기', BOARD + 'lady'],
-        ['사는 이야기', '결혼 후 살아가는 이야기', BOARD + 'story'],
-        ['네이버 블로그', '이화국제결혼 블로그', 'https://naver.me/5tfDDmso'],
-      ]},
+      { type: 'community', id: 'boards' },
       { type: 'contact', id: 'office', title: '전화 상담' },
     ],
   },
 };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Backend codes for each country (Country enum).
+const COUNTRIES = { UNDECIDED: '아직 정하지 않았어요', UZBEKISTAN: '우즈베키스탄', KYRGYZSTAN: '키르기스스탄', KAZAKHSTAN: '카자흐스탄', RUSSIA: '러시아', CHINA: '중국', VIETNAM: '베트남' };
+const COUNTRY_FLAGS = { UZBEKISTAN: 'UZ', KYRGYZSTAN: 'KG', KAZAKHSTAN: 'KZ', RUSSIA: 'RU', CHINA: 'CN', VIETNAM: 'VN' };
+const countryOptions = selected => Object.entries(COUNTRIES).map(([k, v]) => `<option value="${k}"${k === selected ? ' selected' : ''}>${COUNTRY_FLAGS[k] ? flag(COUNTRY_FLAGS[k]) + ' ' : ''}${v}</option>`).join('');
+// Countries with their calling codes ("VN84"). The most common ones come first.
+const NATIONS = Object.fromEntries('AD376 AE971 AF93 AG1 AI1 AL355 AM374 AO244 AR54 AS1 AT43 AU61 AW297 AX358 AZ994 BA387 BB1 BD880 BE32 BF226 BG359 BH973 BI257 BJ229 BL590 BM1 BN673 BO591 BQ599 BR55 BS1 BT975 BW267 BY375 BZ501 CA1 CC61 CD243 CF236 CG242 CH41 CI225 CK682 CL56 CM237 CN86 CO57 CR506 CU53 CV238 CW599 CX61 CY357 CZ420 DE49 DJ253 DK45 DM1 DO1 DZ213 EC593 EE372 EG20 EH212 ER291 ES34 ET251 FI358 FJ679 FK500 FM691 FO298 FR33 GA241 GB44 GD1 GE995 GF594 GG44 GH233 GI350 GL299 GM220 GN224 GP590 GQ240 GR30 GT502 GU1 GW245 GY592 HK852 HN504 HR385 HT509 HU36 ID62 IE353 IL972 IM44 IN91 IO246 IQ964 IR98 IS354 IT39 JE44 JM1 JO962 JP81 KE254 KG996 KH855 KI686 KM269 KN1 KP850 KR82 KW965 KY1 KZ7 LA856 LB961 LC1 LI423 LK94 LR231 LS266 LT370 LU352 LV371 LY218 MA212 MC377 MD373 ME382 MF590 MG261 MH692 MK389 ML223 MM95 MN976 MO853 MP1 MQ596 MR222 MS1 MT356 MU230 MV960 MW265 MX52 MY60 MZ258 NA264 NC687 NE227 NF672 NG234 NI505 NL31 NO47 NP977 NR674 NU683 NZ64 OM968 PA507 PE51 PF689 PG675 PH63 PK92 PL48 PM508 PR1 PS970 PT351 PW680 PY595 QA974 RE262 RO40 RS381 RU7 RW250 SA966 SB677 SC248 SD249 SE46 SG65 SH290 SI386 SJ47 SK421 SL232 SM378 SN221 SO252 SR597 SS211 ST239 SV503 SX1 SY963 SZ268 TC1 TD235 TG228 TH66 TJ992 TK690 TL670 TM993 TN216 TO676 TR90 TT1 TV688 TW886 TZ255 UA380 UG256 US1 UY598 UZ998 VA39 VC1 VE58 VG1 VI1 VN84 VU678 WF681 WS685 YE967 YT262 ZA27 ZM260 ZW263'.split(' ').map(x => [x.slice(0, 2), x.slice(2)]));
+const COMMON_NATIONS = ['KR', 'CN', 'VN', 'UZ', 'KG', 'KZ', 'RU', 'TH', 'PH', 'KH', 'MN'];
+const nationNames = new Intl.DisplayNames(['ko'], { type: 'region' });
+const nationName = code => (code ? nationNames.of(code) : '-');
+const flag = code => String.fromCodePoint(...[...code].map(c => 0x1F1A5 + c.charCodeAt(0)));
+const nationLabel = code => `${flag(code)} +${NATIONS[code]} | ${nationName(code)}`;
+function nationList(option) {
+  const rest = Object.keys(NATIONS).filter(c => !COMMON_NATIONS.includes(c)).sort((a, b) => nationName(a).localeCompare(nationName(b), 'ko'));
+  return `<optgroup label="자주 선택하는 나라">${COMMON_NATIONS.map(option).join('')}</optgroup><optgroup label="전체 나라">${rest.map(option).join('')}</optgroup>`;
+}
+const nationOptions = selected => `<option value="">국적을 선택해 주세요</option>${nationList(c => `<option value="${c}"${c === selected ? ' selected' : ''}>${esc(nationLabel(c))}</option>`)}`;
+// Phone number with a calling code in front. app.js joins the two before sending.
+const phoneField = (id, label, extra = '') => `<label for="${id}">${label}</label><div class="phone"><select name="dial" aria-label="국가 번호">${nationList(c => `<option value="${NATIONS[c]}">${esc(nationLabel(c))}</option>`)}</select><input id="${id}" name="phone" type="tel" autocomplete="tel-national" placeholder="010-0000-0000" ${extra} /></div>`;
 const icon = k => `<svg viewBox="0 0 24 24">${ICON[k] || ICON.doc}</svg>`;
 const ORDER = GROUPS.flatMap(g => g[1]);
+
+// Boxed message for empty lists, errors and "please log in". Buttons are [address, label]; the first one stands out.
+const noteBox = (text, ...buttons) => `<div class="note-box"><p>${esc(text)}</p>${buttons.length ? `<div>${buttons.map(([href, label], i) => `<a class="btn ${i ? 'btn-tertiary' : 'btn-primary'}" href="${esc(href)}">${esc(label)}</a>`).join('')}</div>` : ''}</div>`;
+const EMPTY = noteBox('아직 등록된 글이 없습니다.');
 
 function sectionHTML(s) {
   const head = s.title ? `<h2>${esc(s.title)}</h2>${s.sub ? `<p class="sec-sub">${esc(s.sub)}</p>` : ''}` : '';
@@ -536,17 +572,14 @@ function sectionHTML(s) {
     case 'compare': body = `<div class="compare">${s.items.map(([tag, t, list]) => `<div class="cmp"><span class="tag">${esc(tag)}</span><h3>${esc(t)}</h3><ul>${list.map(li => `<li>${esc(li)}</li>`).join('')}</ul></div>`).join('')}</div>`; break;
     case 'table': body = `<div class="doc-table-wrap"><table class="doc-table"><thead><tr>${s.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; break;
     case 'list': body = `<ul class="blist">${s.items.map(li => `<li>${CHECK}<span>${esc(li)}</span></li>`).join('')}</ul>`; break;
-    // Posts straight to the goodwed.kr member system; this site never sees the password.
     case 'login': body = `
-      <form class="login-card" id="loginForm" action="https://goodwed.kr/bbs/login_check.php" method="post" novalidate>
-        <input type="hidden" name="url" value="https://goodwed.kr" />
-        <div class="field"><label for="loginId">아이디</label><input id="loginId" name="mb_id" autocomplete="username" required /></div>
-        <div class="field"><label for="loginPw">비밀번호</label><input id="loginPw" name="mb_password" type="password" autocomplete="current-password" required /></div>
-        <label class="chk plain"><input type="checkbox" id="autoLogin" name="auto_login" /> 자동 로그인</label>
-        <p class="login-msg" id="loginMsg" role="alert"></p>
+      <form class="login-card" id="loginForm" novalidate>
+        <div class="field"><label for="loginId">아이디</label><input id="loginId" name="loginId" autocomplete="username" required /></div>
+        <div class="field"><label for="loginPw">비밀번호</label><input id="loginPw" name="password" type="password" autocomplete="current-password" required /></div>
+        <div class="field" id="otpField" hidden><label for="loginOtp">인증 코드</label><input id="loginOtp" name="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /><small>휴대폰 인증 앱의 6자리 숫자</small></div>
+        <p class="login-msg" role="alert"></p>
         <button class="btn btn-primary join-submit" type="submit">로그인</button>
-        <div class="login-links"><a href="https://goodwed.kr/bbs/password_lost.php" target="_blank" rel="noopener">아이디 · 비밀번호 찾기 ↗</a><a href="/signup/">회원가입</a></div>
-        <p class="login-note">로그인하면 회원 전용 게시판이 있는 이화국제결혼 회원 페이지(goodwed.kr)로 이동합니다.</p>
+        <div class="login-links"><a href="/find-account/">아이디 · 비밀번호 찾기</a><a href="/signup/">회원가입</a></div>
       </form>`; break;
     case 'signup': body = `
       <div class="join">
@@ -555,44 +588,81 @@ function sectionHTML(s) {
           <span class="gate">MEMBERSHIP</span>
           <b>회원이 되시면</b>
           <ul>
-            <li>국가별 결혼스토리 열람</li>
-            <li>회원 전용 비용 상세 안내</li>
             <li>상담게시판 글쓰기와 답변 확인</li>
+            <li>회원 전용 자료실 열람</li>
+            <li>신청한 상담의 진행 상황 확인</li>
           </ul>
         </aside>
         <form class="join-form" id="joinForm" novalidate>
-          <p class="join-note">회원 가입은 현재 기존 이화국제결혼 홈페이지(goodwed.kr)에서 처리됩니다. 이 페이지에 입력하신 정보는 전송되거나 저장되지 않습니다.</p>
           <div class="join-step">
             <span class="gate">STEP 01</span>
             <h3>약관 동의</h3>
             <label class="chk all"><input type="checkbox" id="agreeAll" /> 전체 동의</label>
-            <label class="chk"><input type="checkbox" id="agree1" class="agree" required /> 회원가입약관 동의 <em>(필수)</em><a href="https://goodwed.kr/pages.php?id=97" target="_blank" rel="noopener">보기 ↗</a></label>
-            <label class="chk"><input type="checkbox" id="agree2" class="agree" required /> 개인정보처리방침 동의 <em>(필수)</em><a href="https://goodwed.kr/pages.php?id=95" target="_blank" rel="noopener">보기 ↗</a></label>
-            <label class="chk"><input type="checkbox" id="agree3" class="agree" /> 국제결혼표준약관 확인 <em>(선택)</em><a href="https://goodwed.kr/pages.php?id=98" target="_blank" rel="noopener">보기 ↗</a></label>
+            <label class="chk"><input type="checkbox" class="agree" name="agreements" value="SERVICE" /> 회원가입약관 동의 <em>(필수)</em><a href="https://goodwed.kr/pages.php?id=97" target="_blank" rel="noopener">보기 ↗</a></label>
+            <label class="chk"><input type="checkbox" class="agree" name="agreements" value="PRIVACY" /> 개인정보처리방침 동의 <em>(필수)</em><a href="https://goodwed.kr/pages.php?id=95" target="_blank" rel="noopener">보기 ↗</a></label>
+            <label class="chk"><input type="checkbox" class="agree" name="agreements" value="MARRIAGE_STANDARD" /> 국제결혼표준약관 확인 <em>(선택)</em><a href="https://goodwed.kr/pages.php?id=98" target="_blank" rel="noopener">보기 ↗</a></label>
           </div>
           <div class="join-step">
             <span class="gate">STEP 02</span>
             <h3>정보 입력</h3>
             <div class="fgrid">
-              <div class="field"><label for="mbId">아이디</label><input id="mbId" autocomplete="username" required minlength="3" pattern="[A-Za-z0-9_]+" /><small>영문, 숫자, _ 3자 이상</small></div>
-              <div class="field"><label for="mbName">이름</label><input id="mbName" autocomplete="name" required /></div>
-              <div class="field"><label for="mbPw">비밀번호</label><input id="mbPw" type="password" autocomplete="new-password" required minlength="6" /><small>6자 이상</small></div>
-              <div class="field"><label for="mbPw2">비밀번호 확인</label><input id="mbPw2" type="password" autocomplete="new-password" required /></div>
-              <div class="field"><label for="mbHp">휴대폰 번호</label><input id="mbHp" type="tel" autocomplete="tel" placeholder="010-0000-0000" required /></div>
-              <div class="field"><label for="mbEmail">이메일</label><input id="mbEmail" type="email" autocomplete="email" required /></div>
-              <div class="field wide"><label for="mbCountry">관심 국가</label>
-                <select id="mbCountry"><option>아직 정하지 않았어요</option><option>우즈베키스탄</option><option>키르기스스탄</option><option>카자흐스탄</option><option>러시아</option><option>중국</option><option>베트남</option></select></div>
+              <div class="field"><label for="mbId">아이디</label><input id="mbId" name="loginId" autocomplete="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" /><small id="mbIdHint">영문, 숫자, _ 3자 이상</small></div>
+              <div class="field"><label for="mbName">이름</label><input id="mbName" name="name" autocomplete="name" required maxlength="50" /></div>
+              <div class="field"><label for="mbPw">비밀번호</label><input id="mbPw" name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64" /><small>영문, 숫자, 특수문자 6자 이상</small></div>
+              <div class="field"><label for="mbPw2">비밀번호 확인</label><input id="mbPw2" name="passwordConfirm" type="password" autocomplete="new-password" required /></div>
+              <div class="field wide">${phoneField('mbHp', '휴대폰 번호', 'required')}</div>
+              <div class="field wide"><label for="mbEmail">이메일</label><input id="mbEmail" name="email" type="email" autocomplete="email" required /></div>
+              <div class="field wide"><label for="mbNation">국적</label><select id="mbNation" name="nationality" required>${nationOptions()}</select></div>
             </div>
+            <div data-turnstile></div>
           </div>
-          <p class="join-msg" id="joinMsg" role="alert"></p>
+          <p class="join-msg" role="alert"></p>
           <button class="btn btn-primary join-submit" type="submit">회원가입</button>
-          <div class="join-done" id="joinDone" hidden role="status">
-            <b>입력하신 내용에 문제가 없습니다</b>
-            <p>가입은 기존 이화국제결혼 홈페이지에서 마무리됩니다. 아래 버튼을 눌러 같은 내용으로 가입해 주세요.</p>
-            <a class="btn btn-primary" href="https://goodwed.kr/bbs/register.php" target="_blank" rel="noopener">기존 홈페이지에서 가입하기 ↗</a>
-          </div>
         </form>
       </div>`; break;
+    case 'findaccount': body = `
+      <div class="form-pair">
+        <form class="login-card" id="findIdForm" novalidate>
+          <h3>아이디 찾기</h3>
+          <div class="field"><label for="fiName">이름</label><input id="fiName" name="name" autocomplete="name" required /></div>
+          <div class="field">${phoneField('fiPhone', '휴대폰 번호', 'required')}</div>
+          <p class="login-msg" role="alert"></p>
+          <button class="btn btn-primary join-submit" type="submit">이메일로 아이디 받기</button>
+        </form>
+        <form class="login-card" id="findPwForm" novalidate>
+          <h3>비밀번호 재설정</h3>
+          <div class="field"><label for="fpId">아이디</label><input id="fpId" name="loginId" autocomplete="username" required /></div>
+          <div class="field"><label for="fpEmail">가입한 이메일</label><input id="fpEmail" name="email" type="email" autocomplete="email" required /></div>
+          <p class="login-msg" role="alert"></p>
+          <button class="btn btn-primary join-submit" type="submit">재설정 메일 받기</button>
+        </form>
+      </div>`; break;
+    case 'passwordreset': body = `
+      <form class="login-card" id="resetPwForm" novalidate>
+        <div class="field"><label for="rpPw">새 비밀번호</label><input id="rpPw" name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64" /><small>영문, 숫자, 특수문자 6자 이상</small></div>
+        <div class="field"><label for="rpPw2">새 비밀번호 확인</label><input id="rpPw2" name="passwordConfirm" type="password" autocomplete="new-password" required /></div>
+        <p class="login-msg" role="alert"></p>
+        <button class="btn btn-primary join-submit" type="submit">비밀번호 바꾸기</button>
+      </form>`; break;
+    case 'admin': body = '<div id="admin"><p class="prose">불러오는 중입니다.</p></div><script src="/admin.js" defer></script>'; break;
+    case 'mypage': body = '<div id="mypage" aria-live="polite"><p class="prose">불러오는 중입니다.</p></div>'; break;
+    case 'consult': body = `
+      <form class="join-form form-narrow" id="consultForm" novalidate>
+        <div class="join-step">
+          <div class="fgrid">
+            <div class="field"><label for="csName">이름</label><input id="csName" name="name" autocomplete="name" required maxlength="50" /></div>
+            <div class="field"><label for="csCountry">희망 국가</label><select id="csCountry" name="country">${countryOptions()}</select></div>
+            <div class="field wide">${phoneField('csPhone', '휴대폰 번호', 'required')}</div>
+            <div class="field wide"><label for="csContent">상담 내용</label><textarea id="csContent" name="content" rows="6" required maxlength="2000" placeholder="궁금하신 점이나 현재 상황을 적어 주세요."></textarea></div>
+          </div>
+          <label class="chk plain"><input type="checkbox" name="privacyAgreed" /> 상담을 위한 개인정보 수집에 동의합니다 <em>(필수)</em><a href="https://goodwed.kr/pages.php?id=95" target="_blank" rel="noopener">보기 ↗</a></label>
+          <div data-turnstile></div>
+        </div>
+        <p class="join-msg" role="alert"></p>
+        <button class="btn btn-primary join-submit" type="submit">상담 신청</button>
+      </form>
+      <div class="join-done form-narrow" id="consultDone" hidden role="status"><b>상담 신청이 접수되었습니다</b><p>남겨 주신 번호로 연락드리겠습니다. 급하시면 02-2269-3457로 전화해 주세요.</p></div>`; break;
+    case 'consultstatus': body = '<div id="consultStatus" aria-live="polite"><p class="prose">불러오는 중입니다.</p></div>'; break;
     case 'callout': return `<div class="callout"><span class="ic">!</span><div><b>${esc(s.title)}</b><p>${esc(s.text)}</p></div></div>`;
     case 'note': return `<p class="sample-note">※ ${esc(s.text)}</p>`;
     case 'links': body = `<div class="linkgrid">${s.keys.map(k => { const p = PAGES[k]; return `<a class="lg-item" href="/${k}/"><span class="iata">${esc(p.code)}</span><b>${esc(p.short)}</b><small>${esc(p.kicker)}</small><span class="go">자세히 보기 →</span></a>`; }).join('')}</div>`; break;
@@ -603,8 +673,9 @@ function sectionHTML(s) {
         <tr><td>전화</td><td>02-2269-3457 · 010-4519-3569</td></tr>
         <tr><td>이메일</td><td>gdwed337@naver.com</td></tr>
         <tr><td>등록번호</td><td>국제결혼중개업 서울-종로-국제-22-0001 · 사업자 566-05-00714</td></tr></tbody></table></div>`; break;
-    case 'extlinks': body = `<div class="linkgrid">${s.items.map(([t, d, href]) => `<a class="lg-item" href="${esc(href)}" target="_blank" rel="noopener"><span class="iata">goodwed.kr</span><b>${esc(t)}</b><small>${esc(d)}</small><span class="go">바로가기 ↗</span></a>`).join('')}</div>`; break;
-    case 'board': body = `<ul class="notice-list">${s.items.map((t, i) => `<li><a class="board-row" href="${esc(s.href)}" target="_blank" rel="noopener"><span class="no">${String(s.items.length - i).padStart(2, '0')}</span><span class="t">${esc(t)}</span><span class="d">↗</span></a></li>`).join('')}</ul><p class="sample-note">전체 글은 <a href="${esc(s.href)}" target="_blank" rel="noopener">기존 알림방 게시판 ↗</a>에서 보실 수 있습니다.</p>`; break;
+    case 'showcases': body = s.items.length ? `<div class="cases">${s.items.map(c => `<a class="case" href="${c.href}">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy" />` : ''}<div class="meta">${c.tags.map(x => `<span class="badge-code">${esc(x)}</span>`).join('')}</div><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p>${c.result ? `<div class="result"><span class="live-dot"></span>${esc(c.result)}</div>` : ''}</a>`).join('')}</div>` : EMPTY; break;
+    case 'posts': body = s.items.length ? `<ul class="notice-list">${s.items.map((t, i) => `<li><a class="board-row" href="${t.href}"><span class="no">${String(s.items.length - i).padStart(2, '0')}</span><span class="t">${esc(t.title)}</span><span class="d">${esc(t.date)}</span></a></li>`).join('')}</ul>` : EMPTY; break;
+    case 'community': body = '<div id="community" aria-live="polite"><p class="prose">불러오는 중입니다.</p></div><script src="/community.js" defer></script>'; break;
   }
   return `<section class="doc-sec" id="s-${s.id}">${head}${body}</section>`;
 }
@@ -624,7 +695,7 @@ function pageHTML(key) {
         <h1>${esc(p.title)}</h1>
         <p class="lead">${esc(p.lead)}</p>
         ${p.plain ? '' : `<div class="cta-row">
-          <a class="btn btn-primary" href="/#contact">빠른 상담 신청 <span class="arrow">→</span></a>
+          <a class="btn btn-primary" href="/consult/">빠른 상담 신청 <span class="arrow">→</span></a>
           <a class="btn btn-secondary" href="#s-${titled[0] ? titled[0].id : p.sections[0].id}">${titled[0] ? esc(titled[0].title) : '아래로 보기'}</a>
         </div>`}
       </div>
@@ -652,4 +723,21 @@ function pageHTML(key) {
     </div>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { PAGES, pageHTML };
+// One post from the backend. `html` is already sanitized there.
+function postHTML({ parent, title, lead, date, images = [], html, footer = '' }) {
+  return `
+    <section class="subhero subhero-plain"><div class="container"><div>
+      <nav class="crumbs" aria-label="현재 위치"><a href="/">홈</a><span>/</span><a href="/${parent}/">${esc(PAGES[parent].short)}</a></nav>
+      <h1>${esc(title)}</h1>
+      ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
+      <p class="post-date">${esc(date)}</p>
+    </div></div></section>
+    <div class="container docs"><article class="doc-body">
+      ${images.map(src => `<img class="post-photo" src="${esc(src)}" alt="${esc(title)}" />`).join('')}
+      <div class="post-body">${html}</div>
+      ${footer}
+      <div class="post-nav"><a class="btn btn-tertiary" href="/${parent}/">목록으로</a><a class="btn btn-primary" href="/consult/">상담 신청</a></div>
+    </article></div>`;
+}
+
+if (typeof module !== 'undefined') module.exports = { PAGES, COUNTRIES, pageHTML, postHTML };

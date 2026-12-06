@@ -1,21 +1,23 @@
 # 브랜치 · PR 규칙
 
-이 저장소는 이화국제결혼 홈페이지입니다. `main`에 들어간 내용은 Netlify가 바로 실제 사이트에 배포합니다. 그래서 규칙은 하나로 모입니다. **`main`에는 확인된 변경만, PR로만 들어갑니다.**
+이 저장소는 이화국제결혼 홈페이지입니다. `main`에 들어간 내용은 Netlify가 바로 실제 사이트에 배포합니다. 그래서 작업은 `develop`에 모아 확인한 뒤 `main`으로 보냅니다. **두 브랜치 모두 PR로만 들어갑니다.**
 
 ## 브랜치
 
-GitHub Flow를 씁니다. 사이트가 하나이고 `main`이 곧 배포본이라 `develop` 같은 중간 브랜치는 두지 않습니다.
+작업 브랜치 → `develop` → `main` 순서로 합칩니다.
 
 | 브랜치 | 용도 | 예시 |
 |---|---|---|
 | `main` | 실제 사이트. 직접 push 금지 | |
+| `develop` | 다음 배포에 나갈 변경을 모으는 곳. 직접 push 금지 | |
 | `feat/…` | 새 페이지 · 새 기능 | `feat/kazakhstan-cost` |
 | `fix/…` | 깨진 화면 · 링크 · 동작 수정 | `fix/mobile-menu-close` |
 | `content/…` | 문구 · 가격 · 연락처 · 사진만 바꿀 때 | `content/2027-uzbek-price` |
 | `chore/…` | 설정 · 문서 · 정리 | `chore/update-readme` |
 | `hotfix/…` | 실제 사이트에 급히 고쳐야 할 문제 | `hotfix/wrong-phone-number` |
 
-- 항상 최신 `main`에서 만듭니다: `git switch main && git pull && git switch -c feat/…`
+- 항상 최신 `develop`에서 만듭니다: `git switch develop && git pull && git switch -c feat/…`
+- `hotfix/…`만 `main`에서 만들고, 합친 뒤 `develop`에도 반영합니다.
 - 이름은 영어 소문자와 `-`만 씁니다.
 - 브랜치는 짧게 씁니다. 한 브랜치에 한 가지 일만 하고, 며칠 안에 PR로 합칩니다.
 - 문구나 페이지를 바꿨다면 PR 전에 `node scripts/build.mjs`를 한 번 실행해 오류 없이 끝나는지 확인합니다. Netlify도 같은 명령으로 배포합니다.
@@ -34,11 +36,12 @@ content: 우즈베키스탄 중도금 2027년 기준으로 변경
 
 ## PR
 
-1. 작업 브랜치를 push하고 `main`을 향해 PR을 엽니다. PR 양식이 자동으로 채워집니다.
+1. 작업 브랜치를 push하고 `develop`을 향해 PR을 엽니다. PR 양식이 자동으로 채워집니다.
 2. Netlify가 PR마다 **미리보기 주소(Deploy Preview)**를 댓글로 달아 줍니다. 리뷰는 이 주소에서 실제 화면을 보고 합니다.
 3. 데스크톱과 휴대폰 화면을 모두 확인하고, 바뀐 화면의 스크린샷을 PR에 붙입니다.
-4. 리뷰어 1명 이상이 승인하면 **Squash and merge**로 합칩니다. PR 하나가 `main`에서 커밋 하나가 되어 기록이 깔끔해지고, 되돌리기도 쉽습니다.
-5. 합친 뒤 작업 브랜치는 지웁니다. GitHub에서 자동 삭제를 켜 두면 편합니다.
+4. 리뷰어 1명 이상이 승인하면 **Squash and merge**로 합칩니다. PR 하나가 `develop`에서 커밋 하나가 되어 기록이 깔끔해지고, 되돌리기도 쉽습니다.
+5. 배포할 때는 `develop → main` PR을 엽니다. 이 PR은 **Create a merge commit**으로 합칩니다.
+6. 합친 뒤 작업 브랜치는 지웁니다. GitHub에서 자동 삭제를 켜 두면 편합니다.
 
 혼자 작업할 때도 PR을 거칩니다. 미리보기에서 한 번 더 보는 것만으로도 깨진 화면이 실제 사이트에 나가는 일을 막을 수 있습니다.
 
@@ -64,13 +67,14 @@ content: 우즈베키스탄 중도금 2027년 기준으로 변경
 
 GitHub 저장소 **Settings**에서:
 
-- **Rules → Rulesets → New branch ruleset**, 대상 `main`:
+- **Rules → Rulesets → New branch ruleset**, 대상 `main`, `develop`:
   - Restrict deletions, Block force pushes
   - Require a pull request before merging (승인 1명)
   - Require status checks to pass: Netlify의 `netlify/…/deploy-preview` 체크 (Netlify를 연결한 뒤 PR을 한 번 열어야 목록에 나타납니다)
-- **General → Pull Requests:** Allow squash merging만 켜고, Automatically delete head branches를 켭니다.
+- **General → Pull Requests:** Allow squash merging과 Allow merge commits를 켜고, Automatically delete head branches를 켭니다.
 
 Netlify **Site configuration → Build & deploy → Continuous deployment**에서:
 
 - Production branch: `main`
-- Deploy Previews: Any pull request against your production branch
+- Branch deploys: `develop`
+- Deploy Previews: Any pull request against your production branch / branch deploy branches
