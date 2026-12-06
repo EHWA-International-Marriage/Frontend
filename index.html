@@ -29,7 +29,10 @@
 <meta name="claude:viewport-fit-sides" content="cover" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<!-- 웹폰트가 첫 화면 그리기를 막지 않도록 비동기로 불러온다. 받기 전에는 시스템 글꼴로 먼저 보여준다 -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
 <style>
   /* ---------- Tokens (DESIGN-minimax.md) ---------- */
   :root {
@@ -996,7 +999,12 @@
   <main id="home">
     <!-- Hero -->
     <section class="hero hero-photo">
-      <img class="hero-img" src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&amp;fit=crop&amp;w=2000&amp;q=80" alt="언덕 위를 손잡고 걷는 신랑 신부의 뒷모습" fetchpriority="high" />
+      <img class="hero-img" src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&amp;fit=crop&amp;w=2000&amp;q=80"
+        srcset="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&amp;fit=crop&amp;w=640&amp;q=70 640w,
+                https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&amp;fit=crop&amp;w=960&amp;q=75 960w,
+                https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&amp;fit=crop&amp;w=1400&amp;q=80 1400w,
+                https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&amp;fit=crop&amp;w=2000&amp;q=80 2000w"
+        sizes="100vw" alt="언덕 위를 손잡고 걷는 신랑 신부의 뒷모습" fetchpriority="high" />
       <div class="container hero-copy">
         <h1>
           <span class="rotator" aria-live="polite"><span id="rot">우즈베키스탄</span></span><span class="soft">에서 만난 인연,</span><br/>
