@@ -11,6 +11,9 @@ const OG_IMAGE = 'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?a
 // Backend address. A Netlify build without it fails, so the live site never ships forms that go nowhere.
 assert(process.env.API_URL || !process.env.NETLIFY, 'API_URL is not set');
 const API_URL = (process.env.API_URL || 'http://localhost:8080').replace(/\/$/, '');
+// Without our own domain, Netlify passes /api/* on to the backend so the browser sees one site and keeps the login.
+const API_PROXY = process.env.API_PROXY === 'true';
+const redirects = API_PROXY ? [`/api/* ${API_URL}/:splat 200!`] : [];
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const src = readFileSync('index.html', 'utf8');
@@ -52,7 +55,7 @@ mkdirSync('dist');
 writeFileSync('dist/index.html', render('/', homeTitle, homeDesc));
 copyFileSync('pages.js', 'dist/pages.js');
 writeFileSync('dist/app.js', readFileSync('app.js', 'utf8')
-  .replace('__API_URL__', API_URL)
+  .replace('__API_URL__', API_PROXY ? '/api' : API_URL)
   .replace('__TURNSTILE_SITE_KEY__', process.env.TURNSTILE_SITE_KEY || ''));
 
 copyFileSync('community.js', 'dist/community.js');
@@ -112,8 +115,7 @@ async function buildPosts() {
       writePost('community', 'community', data, { footer: `${files}<div class="post-nav"><a class="btn btn-tertiary" href="/community/?post=${id}">댓글 ${data.comments.length}개 보기</a></div>` });
     }
   }
-  const redirects = (await get('/redirects')).data;
-  writeFileSync('dist/_redirects', redirects.map(r => `${r.from} ${r.to} 301\n`).join(''));
+  redirects.push(...(await get('/redirects')).data.map(r => `${r.from} ${r.to} 301`));
 }
 try {
   await buildPosts();
@@ -121,6 +123,8 @@ try {
   if (process.env.NETLIFY) throw err; // keep the previous deploy rather than publishing a site without posts
   console.warn(`Built without posts: ${err.cause?.code || err.message}`);
 }
+
+if (redirects.length) writeFileSync('dist/_redirects', redirects.map(r => r + '\n').join(''));
 
 const keys = Object.keys(PAGES);
 for (const key of keys) {

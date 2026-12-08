@@ -16,5 +16,5 @@
 ## Netlify 배포
 
 `netlify.toml`에 설정이 들어 있습니다. Netlify가 `node scripts/build.mjs`로 `dist/`를 만들어 배포합니다.
-환경변수 `API_URL`(백엔드 주소)이 없으면 빌드가 실패합니다. 자동 입력 방지를 쓰려면 `TURNSTILE_SITE_KEY`도 넣습니다.
+환경변수 `API_URL`(백엔드 주소)이 없으면 빌드가 실패합니다. 사이트와 백엔드가 같은 도메인 아래에 있지 않으면 `API_PROXY=true`도 넣습니다. 그러면 Netlify가 `/api/*` 요청을 백엔드로 전달해 로그인이 유지됩니다(백엔드에는 `COOKIE_PATH_PREFIX=/api`). 자동 입력 방지를 쓰려면 `TURNSTILE_SITE_KEY`도 넣습니다.
 Netlify에서 이 GitHub 저장소를 연결하면 `main`에 push할 때마다 자동으로 다시 배포됩니다.
