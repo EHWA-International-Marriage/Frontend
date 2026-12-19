@@ -247,6 +247,7 @@
     } finally { resetTurnstile(); }
     consultForm.hidden = true;
     $('#consultDone').hidden = false;
+    window.dispatchEvent(new Event('consult:submitted'));
     showConsultStatus();
   });
   const table = (head, rows) => `<div class="doc-table-wrap"><table class="doc-table"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
