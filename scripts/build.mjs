@@ -58,6 +58,9 @@ writeFileSync('dist/app.js', readFileSync('app.js', 'utf8')
   .replace('__API_URL__', API_PROXY ? '/api' : API_URL)
   .replace('__TURNSTILE_SITE_KEY__', process.env.TURNSTILE_SITE_KEY || ''));
 
+// FIREBASE_CONFIG: the web app config as JSON (Firebase console > Project settings). Unset = A/B test off.
+const firebaseConfig = JSON.stringify(JSON.parse(process.env.FIREBASE_CONFIG || '{}')).replace(/</g, '\\u003c');
+writeFileSync('dist/ab.js', readFileSync('ab.js', 'utf8').replace('__FIREBASE_CONFIG__', () => firebaseConfig));
 copyFileSync('community.js', 'dist/community.js');
 copyFileSync('admin.js', 'dist/admin.js');
 
