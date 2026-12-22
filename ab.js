@@ -16,14 +16,15 @@ if (config.apiKey) {
   document.addEventListener('click', e => {
     if (e.target.closest('a[href="/consult/"]')) sessionStorage.setItem(CLICK_FLAG, '1');
   });
-  window.addEventListener('consult:submitted', () => logEvent(analytics, 'consult_submit'));
+  let ab = {}; // variant labels, passed on each event: values set with gtag('set') did not reach the events
+  window.addEventListener('consult:submitted', () => logEvent(analytics, 'consult_submit', ab));
 
   let rc;
   const tagVariants = () => {
-    const variantId = getValue(rc, 'hero_lead_variant').asString();
-    const ctaVariantId = getValue(rc, 'hero_cta_variant').asString();
-    gtag('set', { ab_variant: 'lead_text:' + variantId }); // gtag is the global that getAnalytics() creates
-    gtag('set', { ab_cta: 'cta_text:' + ctaVariantId });
+    ab = {
+      ab_variant: 'lead_text:' + getValue(rc, 'hero_lead_variant').asString(),
+      ab_cta: 'cta_text:' + getValue(rc, 'hero_cta_variant').asString(),
+    };
   };
   const nodes = [...document.querySelectorAll('[data-ab]')];
   try {
@@ -43,7 +44,7 @@ if (config.apiKey) {
 
   if (location.pathname === '/consult/' && sessionStorage.getItem(CLICK_FLAG)) {
     sessionStorage.removeItem(CLICK_FLAG);
-    logEvent(analytics, 'consult_click');
+    logEvent(analytics, 'consult_click', ab);
   }
 
   try {
