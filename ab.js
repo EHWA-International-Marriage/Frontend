@@ -26,9 +26,18 @@ if (config.apiKey) {
     const rc = getRemoteConfig(app);
     rc.settings.minimumFetchIntervalMillis = 3600000;
     const nodes = [...document.querySelectorAll('[data-ab]')];
-    rc.defaultConfig = Object.fromEntries(nodes.map(n => [n.dataset.ab, n.textContent.trim()]));
+    rc.defaultConfig = {
+      ...Object.fromEntries(nodes.map(n => [n.dataset.ab, n.textContent.trim()])),
+      // Variant labels (A/B/C) are set per variant in the console; Remote Config exposes no variant id of its own
+      hero_lead_variant: 'none',
+      hero_cta_variant: 'none',
+    };
     await fetchAndActivate(rc);
     nodes.forEach(n => { n.textContent = getValue(rc, n.dataset.ab).asString(); });
+    const variantId = getValue(rc, 'hero_lead_variant').asString();
+    const ctaVariantId = getValue(rc, 'hero_cta_variant').asString();
+    gtag('set', { ab_variant: 'lead_text:' + variantId }); // gtag is the global that getAnalytics() creates
+    gtag('set', { ab_cta: 'cta_text:' + ctaVariantId });
   } catch (e) {
     console.warn('A/B test off:', e); // the page works with its default text
   }
