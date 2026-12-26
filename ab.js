@@ -8,6 +8,19 @@ const config = __FIREBASE_CONFIG__; // set by scripts/build.mjs from FIREBASE_CO
 
 if (config.apiKey) {
   const app = initializeApp(config);
+  // Attach the experiment info the SDK passes to gtag onto every event. Must run before getAnalytics().
+  window.dataLayer = window.dataLayer || [];
+  const expProps = {};
+  window.gtag = function (cmd, name, params) {
+    if (cmd === 'config' && params?.user_properties) {
+      Object.assign(expProps, params.user_properties);
+    }
+    if (cmd === 'event' && Object.keys(expProps).length) {
+      arguments[2] = { ...params, user_properties: { ...expProps, ...params?.user_properties } };
+    }
+    window.dataLayer.push(arguments);
+  };
+
   const analytics = getAnalytics(app);
 
   // Goals first, so they are recorded even if Remote Config fails.
